@@ -119,7 +119,7 @@ export default function WeekendHubPage() {
   });
 
   // 4b. Sprint Qualifying (SQ1 / SQ2 / SQ3)
-  const { data: sprintQualifying = [], isLoading: loadingSprintQuali } =
+  const { data: sprintQualifyingRaw = [], isLoading: loadingSprintQuali } =
     useQuery({
       queryKey: ["sprintQualifying", season, currentRound],
       queryFn: async () => {
@@ -128,6 +128,23 @@ export default function WeekendHubPage() {
       },
       enabled: activeTab === "sprint-qualifying",
     });
+
+  const sprintQualifying = useMemo(() => {
+    if (!sprintQualifyingRaw.length) return [];
+    const sorted = [...sprintQualifyingRaw].sort((a, b) => {
+      const a3 = a.sq3_ms ?? Infinity;
+      const b3 = b.sq3_ms ?? Infinity;
+      if (a3 !== b3) return a3 - b3;
+      const a2 = a.sq2_ms ?? Infinity;
+      const b2 = b.sq2_ms ?? Infinity;
+      if (a2 !== b2) return a2 - b2;
+      const a1 = a.sq1_ms ?? Infinity;
+      const b1 = b.sq1_ms ?? Infinity;
+      if (a1 !== b1) return a1 - b1;
+      return (a.position ?? 999) - (b.position ?? 999);
+    });
+    return sorted.map((r, idx) => ({ ...r, position: idx + 1 }));
+  }, [sprintQualifyingRaw]);
 
   // 5. Pit Stops
   const { data: pitStops = [], isLoading: loadingPit } = useQuery({
@@ -139,24 +156,50 @@ export default function WeekendHubPage() {
     enabled: activeTab === "pit-stops",
   });
 
-  // 6. Free Practice (FP1 / FP2 / FP3)
+  // 6. Free Practice (FP1 / FP2 / FP3) - fetch all sessions for round so missing FP2/FP3 tabs stay hidden
   const activeFpSession =
     activeTab === "fp1" || activeTab === "fp2" || activeTab === "fp3"
       ? activeTab.toUpperCase()
       : null;
 
-  const { data: practiceRaw = [], isLoading: loadingPractice } = useQuery({
-    queryKey: ["weekendPractice", season, currentRound, activeFpSession],
+  const { data: allPracticesRaw = [], isLoading: loadingPractice } = useQuery({
+    queryKey: ["weekendPracticesAll", season, currentRound],
     queryFn: async () => {
-      const res = await F1Api.getTelemetryPractices(
-        season,
-        currentRound,
-        activeFpSession
-      );
+      const res = await F1Api.getTelemetryPractices(season, currentRound);
       return toArray(res);
     },
-    enabled: Boolean(activeFpSession),
+    enabled: Boolean(currentRound),
   });
+
+  const hasFp2 = useMemo(() => {
+    if (selectedRace.has_sprint) return false;
+    return allPracticesRaw.some(
+      (r) => String(r.session_type || "").toUpperCase() === "FP2"
+    );
+  }, [allPracticesRaw, selectedRace.has_sprint]);
+
+  const hasFp3 = useMemo(() => {
+    if (selectedRace.has_sprint) return false;
+    return allPracticesRaw.some(
+      (r) => String(r.session_type || "").toUpperCase() === "FP3"
+    );
+  }, [allPracticesRaw, selectedRace.has_sprint]);
+
+  useEffect(() => {
+    if (
+      !loadingPractice &&
+      ((activeTab === "fp2" && !hasFp2) || (activeTab === "fp3" && !hasFp3))
+    ) {
+      setActiveTab("race-results");
+    }
+  }, [activeTab, hasFp2, hasFp3, loadingPractice]);
+
+  const practiceRaw = useMemo(() => {
+    if (!activeFpSession) return [];
+    return allPracticesRaw.filter(
+      (r) => String(r.session_type || "").toUpperCase() === activeFpSession
+    );
+  }, [allPracticesRaw, activeFpSession]);
 
   const carNumberFallbackMap = useMemo(() => {
     const map = {};
@@ -423,20 +466,24 @@ export default function WeekendHubPage() {
         >
           Free Practice 1
         </button>
-        <button
-          type="button"
-          className={`f1-minimal-tab ${activeTab === "fp2" ? "active" : ""}`}
-          onClick={() => setActiveTab("fp2")}
-        >
-          Free Practice 2
-        </button>
-        <button
-          type="button"
-          className={`f1-minimal-tab ${activeTab === "fp3" ? "active" : ""}`}
-          onClick={() => setActiveTab("fp3")}
-        >
-          Free Practice 3
-        </button>
+        {hasFp2 && (
+          <button
+            type="button"
+            className={`f1-minimal-tab ${activeTab === "fp2" ? "active" : ""}`}
+            onClick={() => setActiveTab("fp2")}
+          >
+            Free Practice 2
+          </button>
+        )}
+        {hasFp3 && (
+          <button
+            type="button"
+            className={`f1-minimal-tab ${activeTab === "fp3" ? "active" : ""}`}
+            onClick={() => setActiveTab("fp3")}
+          >
+            Free Practice 3
+          </button>
+        )}
       </div>
 
       {/* TELEMETRY DATA TABLE (Reference 1 Minimalist Aesthetic) */}
