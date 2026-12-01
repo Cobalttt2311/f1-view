@@ -3370,16 +3370,28 @@ table .team-logo-circle {
 }
 
 /* Minimalist Horizontal Tabs Bar */
-.f1-minimal-tabs-bar {
+.f1-minimal-tabs-bar,
+.f1-minimal-tabs {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 6px;
   border-bottom: 1px solid var(--f1-border);
   padding-bottom: 2px;
   overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+
+.f1-minimal-tabs-bar::-webkit-scrollbar,
+.f1-minimal-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .f1-minimal-tab {
+  flex: 0 0 auto;
   height: 38px;
   padding: 0 16px;
   background: transparent;
@@ -6918,8 +6930,14 @@ table .team-logo-circle {
   }
 
   /* Scrollable Tab Bars (Race Analytics & Weekend Hub) */
+  .telemetry-top-meta {
+    width: 100%;
+    min-width: 0;
+  }
+
   .f1-minimal-tabs-bar,
   .f1-minimal-tabs {
+    display: flex;
     width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;

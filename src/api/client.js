@@ -55,13 +55,14 @@ export const F1Api = {
   // Seasons & Lookups
   getSeasons: () => fetchJson("/seasons"),
   getCircuits: () => fetchJson("/circuits"),
-  getCircuitHistory: (circuitId) => fetchJson(`/circuits/${circuitId}/history`),
+  getCircuitHistory: (circuitId) =>
+    fetchJson(`/circuits/history?circuit_id=${circuitId}`),
   getDrivers: () => fetchJson("/drivers"),
   getDriverProfile: (driverId, year = null) =>
     fetchJson(
       year
-        ? `/drivers/${driverId}/profile?year=${year}`
-        : `/drivers/${driverId}/profile`
+        ? `/drivers/profile?driver_id=${driverId}&year=${year}`
+        : `/drivers/profile?driver_id=${driverId}`
     ),
   getConstructors: () => fetchJson("/constructors"),
 
@@ -69,9 +70,9 @@ export const F1Api = {
   getRaceCalendar: (year = 2026) => fetchJson(`/races/calendar?year=${year}`),
   getCalendar: (year = 2026) => fetchJson(`/races/calendar?year=${year}`),
   getPracticeSchedule: (year, roundNo) =>
-    fetchJson(`/races/${year}/${roundNo}/practice-schedule`),
+    fetchJson(`/races/practice-schedule?year=${year}&round_no=${roundNo}`),
   getSprintSchedule: (year = 2026) =>
-    fetchJson(`/races/${year}/sprint-schedule`),
+    fetchJson(`/races/sprint-schedule?year=${year}`),
 
   // Standings
   getLatestDriverStandings: () => fetchJson("/standings/drivers/latest"),
@@ -88,19 +89,19 @@ export const F1Api = {
 
   // Weekend Hub Telemetry
   getRaceResults: (year, roundNo) =>
-    fetchJson(`/races/${year}/${roundNo}/results`),
+    fetchJson(`/races/results?year=${year}&round_no=${roundNo}`),
   getStartingGrid: (year, raceId) =>
-    fetchJson(`/races/${year}/${raceId}/starting-grid`),
+    fetchJson(`/races/starting-grid?year=${year}&race_id=${raceId}`),
   getQualifying: (year, roundNo) =>
-    fetchJson(`/races/${year}/${roundNo}/qualifying`),
+    fetchJson(`/races/qualifying?year=${year}&round_no=${roundNo}`),
   getSprintResults: (year, roundNo) =>
-    fetchJson(`/races/${year}/${roundNo}/sprint`),
+    fetchJson(`/races/sprint?year=${year}&round_no=${roundNo}`),
   getPitStops: (year, roundNo) =>
-    fetchJson(`/races/${year}/${roundNo}/pit-stops`),
+    fetchJson(`/races/pit-stops?year=${year}&round_no=${roundNo}`),
 
   // Lap-by-Lap Progression
   getLapChart: (year, roundNo) =>
-    fetchJson(`/races/${year}/${roundNo}/lap-chart`),
+    fetchJson(`/races/lap-chart?year=${year}&round_no=${roundNo}`),
 
   // Advanced Strategy & Performance Analytics
   getBiggestMovers: (year = 2026) =>
@@ -131,9 +132,11 @@ export const F1Api = {
 
   // FastF1 Telemetry & Live Replay
   getTelemetryAvailableRounds: (year = 2026) =>
-    fetchJson(`/telemetry/${year}/available-rounds`),
+    fetchJson(`/telemetry/available-rounds?year=${year}`),
   getTelemetryOverview: (year = 2026, roundNo = 1, session = "R") =>
-    fetchJson(`/telemetry/${year}/${roundNo}/overview?session=${session}`),
+    fetchJson(
+      `/telemetry/overview?year=${year}&round_no=${roundNo}&session=${session}`
+    ),
   getTelemetryLapComparison: (
     year = 2026,
     roundNo = 1,
@@ -141,24 +144,30 @@ export const F1Api = {
     drivers = ""
   ) =>
     fetchJson(
-      `/telemetry/${year}/${roundNo}/lap-comparison?session=${session}${
+      `/telemetry/lap-comparison?year=${year}&round_no=${roundNo}&session=${session}${
         drivers ? `&drivers=${encodeURIComponent(drivers)}` : ""
       }`
     ),
   getTelemetryStints: (year = 2026, roundNo = 1, session = "R") =>
-    fetchJson(`/telemetry/${year}/${roundNo}/stints?session=${session}`),
+    fetchJson(
+      `/telemetry/stints?year=${year}&round_no=${roundNo}&session=${session}`
+    ),
   getTelemetrySectors: (year = 2026, roundNo = 1, session = "Q") =>
-    fetchJson(`/telemetry/${year}/${roundNo}/sectors?session=${session}`),
+    fetchJson(
+      `/telemetry/sectors?year=${year}&round_no=${roundNo}&session=${session}`
+    ),
   getTelemetryPractices: (year = 2026, roundNo = 1, session = "") =>
     fetchJson(
-      `/telemetry/${year}/${roundNo}/practices${
-        session ? `?session=${session}` : ""
+      `/telemetry/practices?year=${year}&round_no=${roundNo}${
+        session ? `&session=${session}` : ""
       }`
     ),
   getTelemetryRaceLaps: (year = 2026, roundNo = 1, session = "R") =>
-    fetchJson(`/telemetry/${year}/${roundNo}/race-laps?session=${session}`),
+    fetchJson(
+      `/telemetry/race-laps?year=${year}&round_no=${roundNo}&session=${session}`
+    ),
   getTelemetryLapSessions: (year = 2026, roundNo = 1) =>
-    fetchJson(`/telemetry/${year}/${roundNo}/lap-sessions`),
+    fetchJson(`/telemetry/lap-sessions?year=${year}&round_no=${roundNo}`),
   getSprintQualifying: (year = 2026, roundNo = 1) =>
-    fetchJson(`/telemetry/${year}/${roundNo}/sprint-qualifying`),
+    fetchJson(`/telemetry/sprint-qualifying?year=${year}&round_no=${roundNo}`),
 };
