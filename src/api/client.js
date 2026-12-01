@@ -128,4 +128,37 @@ export const F1Api = {
 
   // System Sync Metadata
   getLastSync: () => fetchJson("/analytics/last-sync"),
+
+  // FastF1 Telemetry & Live Replay
+  getTelemetryAvailableRounds: (year = 2026) =>
+    fetchJson(`/telemetry/${year}/available-rounds`),
+  getTelemetryOverview: (year = 2026, roundNo = 1, session = "R") =>
+    fetchJson(`/telemetry/${year}/${roundNo}/overview?session=${session}`),
+  getTelemetryLapComparison: (
+    year = 2026,
+    roundNo = 1,
+    session = "Q",
+    drivers = ""
+  ) =>
+    fetchJson(
+      `/telemetry/${year}/${roundNo}/lap-comparison?session=${session}${
+        drivers ? `&drivers=${encodeURIComponent(drivers)}` : ""
+      }`
+    ),
+  getTelemetryStints: (year = 2026, roundNo = 1, session = "R") =>
+    fetchJson(`/telemetry/${year}/${roundNo}/stints?session=${session}`),
+  getTelemetrySectors: (year = 2026, roundNo = 1, session = "Q") =>
+    fetchJson(`/telemetry/${year}/${roundNo}/sectors?session=${session}`),
+  getTelemetryPractices: (year = 2026, roundNo = 1, session = "") =>
+    fetchJson(
+      `/telemetry/${year}/${roundNo}/practices${
+        session ? `?session=${session}` : ""
+      }`
+    ),
+  getTelemetryRaceLaps: (year = 2026, roundNo = 1, session = "R") =>
+    fetchJson(`/telemetry/${year}/${roundNo}/race-laps?session=${session}`),
+  getTelemetryLapSessions: (year = 2026, roundNo = 1) =>
+    fetchJson(`/telemetry/${year}/${roundNo}/lap-sessions`),
+  getSprintQualifying: (year = 2026, roundNo = 1) =>
+    fetchJson(`/telemetry/${year}/${roundNo}/sprint-qualifying`),
 };

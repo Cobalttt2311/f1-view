@@ -20,7 +20,7 @@ const DRAWER_LINKS = [
   { to: "/calendar", label: "Race Calendar" },
   { to: "/standings", label: "Standings" },
   { to: "/weekend-hub", label: "Weekend Hub" },
-  { to: "/lap-chart", label: "Lap Chart" },
+  { to: "/race-analytics", label: "Race Analytics" },
   { to: "/drivers", label: "Drivers" },
   { to: "/drivers-directory", label: "Drivers Directory" },
   { to: "/constructors", label: "Constructors" },

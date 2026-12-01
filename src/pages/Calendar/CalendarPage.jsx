@@ -633,10 +633,10 @@ export default function CalendarPage() {
                         type="button"
                         className="f1-btn-ghost w-100"
                         onClick={() =>
-                          navigate(`/lap-chart?round=${activeRace.round}`)
+                          navigate(`/race-analytics?round=${activeRace.round}`)
                         }
                       >
-                        <span>Lap Chart Progression</span>
+                        <span>Race Analytics</span>
                       </button>
                     </div>
                   </div>

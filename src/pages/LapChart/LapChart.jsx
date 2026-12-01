@@ -31,7 +31,7 @@ function formatOrdinalShort(n) {
   }
 }
 
-export default function LapChart() {
+export default function LapChart({ embedded = false, roundOverride = null } = {}) {
   const { season } = useSeason();
   const [searchParams] = useSearchParams();
   const roundParam = Number(searchParams.get("round"));
@@ -44,6 +44,9 @@ export default function LapChart() {
       setSelectedRound(roundParam);
     }
   }, [roundParam]);
+
+  const activeRound =
+    embedded && roundOverride ? Number(roundOverride) : selectedRound;
   const [selectedDrivers, setSelectedDrivers] = useState({});
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const filterRef = useRef(null);
@@ -68,21 +71,21 @@ export default function LapChart() {
   const races = Array.isArray(racesData) ? racesData : [];
 
   const { data: rawLaps = [], isLoading } = useQuery({
-    queryKey: ["lapChart", season, selectedRound],
+    queryKey: ["lapChart", season, activeRound],
     queryFn: async () => {
-      const res = await F1Api.getLapChart(season, selectedRound);
+      const res = await F1Api.getLapChart(season, activeRound);
       return toArray(res);
     },
-    enabled: !!selectedRound,
+    enabled: !!activeRound,
   });
 
   const { data: raceResultsData = [] } = useQuery({
-    queryKey: ["raceResultforLapChart", season, selectedRound],
+    queryKey: ["raceResultforLapChart", season, activeRound],
     queryFn: async () => {
-      const res = await F1Api.getRaceResults(season, selectedRound);
+      const res = await F1Api.getRaceResults(season, activeRound);
       return toArray(res);
     },
-    enabled: !!selectedRound,
+    enabled: !!activeRound,
   });
   const raceResults = Array.isArray(raceResultsData) ? raceResultsData : [];
 
@@ -265,32 +268,10 @@ export default function LapChart() {
   };
 
   const activeRaceObj =
-    races.find((r) => Number(r.round) === Number(selectedRound)) || {};
+    races.find((r) => Number(r.round) === Number(activeRound)) || {};
 
-  return (
-    <section id="view-lap-chart-view" className="content-view active">
-      <div className="f1-page-header">
-        <div>
-          <span className="page-overline">{season} RACE POSITION TELEMETRY</span>
-          <h2 className="page-main-title">
-            Lap-by-Lap Race Progression Chart
-          </h2>
-        </div>
-
-        <div className="header-action-group">
-          <F1Select
-            id="lapchart-race-select"
-            value={selectedRound}
-            onChange={(val) => setSelectedRound(Number(val))}
-            options={races.map((r) => ({
-              value: r.round,
-              label: r.grand_prix_name,
-            }))}
-          />
-        </div>
-      </div>
-
-      <div className="f1-minimal-panel">
+  const panelContent = (
+    <div className="f1-minimal-panel">
         <div className="panel-header-bar">
           <div>
             <h3 className="panel-title" id="lapchart-title">
@@ -640,6 +621,34 @@ export default function LapChart() {
           )}
         </div>
       </div>
+  );
+
+  if (embedded) return panelContent;
+
+  return (
+    <section id="view-lap-chart-view" className="content-view active">
+      <div className="f1-page-header">
+        <div>
+          <span className="page-overline">{season} RACE POSITION TELEMETRY</span>
+          <h2 className="page-main-title">
+            Lap-by-Lap Race Progression Chart
+          </h2>
+        </div>
+
+        <div className="header-action-group">
+          <F1Select
+            id="lapchart-race-select"
+            value={selectedRound}
+            onChange={(val) => setSelectedRound(Number(val))}
+            options={races.map((r) => ({
+              value: r.round,
+              label: r.grand_prix_name,
+            }))}
+          />
+        </div>
+      </div>
+
+      {panelContent}
     </section>
   );
 }

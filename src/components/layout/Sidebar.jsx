@@ -27,6 +27,7 @@ const SIDEBAR_MENU = [
     children: [
       { to: "/weekend-hub", icon: "fa-solid fa-gauge-high", label: "Weekend Hub" },
       { to: "/lap-chart", icon: "fa-solid fa-chart-line", label: "Lap Chart" },
+      { to: "/telemetry", icon: "fa-solid fa-wave-square", label: "Telemetry" },
     ],
   },
   {

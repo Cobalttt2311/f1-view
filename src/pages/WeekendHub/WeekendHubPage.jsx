@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { useSeason } from "../../context/SeasonContext";
@@ -20,10 +20,14 @@ export default function WeekendHubPage() {
   const tabParam = searchParams.get("tab");
   const validTabs = [
     "race-results",
+    "official-grid",
     "qualifying",
+    "sprint-qualifying",
     "sprint-results",
     "pit-stops",
-    "fastest-laps",
+    "fp1",
+    "fp2",
+    "fp3",
   ];
   const [selectedRound, setSelectedRound] = useState(
     roundParam > 0 ? roundParam : 1
@@ -66,7 +70,10 @@ export default function WeekendHubPage() {
   useEffect(() => {
     setSvgFailed(false);
     setHeroFailed(false);
-    if (!selectedRace.has_sprint && activeTab === "sprint-results") {
+    if (
+      !selectedRace.has_sprint &&
+      (activeTab === "sprint-results" || activeTab === "sprint-qualifying")
+    ) {
       setActiveTab("race-results");
     }
   }, [currentRound, season, selectedRace.has_sprint, activeTab]);
@@ -111,6 +118,17 @@ export default function WeekendHubPage() {
     enabled: activeTab === "sprint-results",
   });
 
+  // 4b. Sprint Qualifying (SQ1 / SQ2 / SQ3)
+  const { data: sprintQualifying = [], isLoading: loadingSprintQuali } =
+    useQuery({
+      queryKey: ["sprintQualifying", season, currentRound],
+      queryFn: async () => {
+        const res = await F1Api.getSprintQualifying(season, currentRound);
+        return toArray(res);
+      },
+      enabled: activeTab === "sprint-qualifying",
+    });
+
   // 5. Pit Stops
   const { data: pitStops = [], isLoading: loadingPit } = useQuery({
     queryKey: ["pitStops", season, currentRound],
@@ -120,6 +138,69 @@ export default function WeekendHubPage() {
     },
     enabled: activeTab === "pit-stops",
   });
+
+  // 6. Free Practice (FP1 / FP2 / FP3)
+  const activeFpSession =
+    activeTab === "fp1" || activeTab === "fp2" || activeTab === "fp3"
+      ? activeTab.toUpperCase()
+      : null;
+
+  const { data: practiceRaw = [], isLoading: loadingPractice } = useQuery({
+    queryKey: ["weekendPractice", season, currentRound, activeFpSession],
+    queryFn: async () => {
+      const res = await F1Api.getTelemetryPractices(
+        season,
+        currentRound,
+        activeFpSession
+      );
+      return toArray(res);
+    },
+    enabled: Boolean(activeFpSession),
+  });
+
+  const carNumberFallbackMap = useMemo(() => {
+    const map = {};
+    [...raceResults, ...qualifying, ...sprintResults].forEach((r) => {
+      if (r?.driver_code && r?.car_number != null && !map[r.driver_code]) {
+        map[r.driver_code] = r.car_number;
+      }
+    });
+    return map;
+  }, [raceResults, qualifying, sprintResults]);
+
+  const practiceRows = useMemo(() => {
+    if (!practiceRaw.length) return [];
+    const sorted = [...practiceRaw].sort(
+      (a, b) => (a.position ?? 999) - (b.position ?? 999)
+    );
+    const p1Ms = sorted[0]?.best_lap_ms ?? null;
+    const formatBestLap = (ms, str) => {
+      if (str) return str;
+      if (ms == null || ms <= 0) return "-";
+      const totalSec = ms / 1000;
+      const mins = Math.floor(totalSec / 60);
+      const secs = (totalSec % 60).toFixed(3).padStart(6, "0");
+      return mins > 0 ? `${mins}:${secs}` : `${secs}`;
+    };
+
+    return sorted.map((r, idx) => {
+      const isLeader = idx === 0 || (r.position ?? idx + 1) === 1;
+      let timeOrGap = "-";
+      if (isLeader) {
+        timeOrGap = formatBestLap(r.best_lap_ms, r.best_lap_str);
+      } else if (p1Ms != null && r.best_lap_ms != null && r.best_lap_ms >= p1Ms) {
+        timeOrGap = `+${((r.best_lap_ms - p1Ms) / 1000).toFixed(3)}s`;
+      } else if (r.gap_str) {
+        timeOrGap = r.gap_str.startsWith("+") ? r.gap_str : `+${r.gap_str}`;
+      }
+      return {
+        ...r,
+        position: r.position ?? idx + 1,
+        car_number: r.car_number ?? carNumberFallbackMap[r.driver_code] ?? null,
+        time_or_gap: timeOrGap,
+      };
+    });
+  }, [practiceRaw, carNumberFallbackMap]);
 
   // Table Sorters
   const {
@@ -151,18 +232,34 @@ export default function WeekendHubPage() {
   } = useTableSort(sprintResults, "finish_position");
 
   const {
+    sortedData: sortedSprintQuali,
+    sortKey: sqSortKey,
+    sortDir: sqSortDir,
+    requestSort: sqRequestSort,
+  } = useTableSort(sprintQualifying, "position");
+
+  const {
     sortedData: sortedPit,
     sortKey: pSortKey,
     sortDir: pSortDir,
     requestSort: pRequestSort,
   } = useTableSort(pitStops, "stop_number");
 
+  const {
+    sortedData: sortedPractice,
+    sortKey: fpSortKey,
+    sortDir: fpSortDir,
+    requestSort: fpRequestSort,
+  } = useTableSort(practiceRows, "position");
+
   const isLoading =
     (activeTab === "race-results" && loadingResults) ||
     (activeTab === "official-grid" && loadingGrid) ||
     (activeTab === "qualifying" && loadingQuali) ||
+    (activeTab === "sprint-qualifying" && loadingSprintQuali) ||
     (activeTab === "sprint-results" && loadingSprint) ||
-    (activeTab === "pit-stops" && loadingPit);
+    (activeTab === "pit-stops" && loadingPit) ||
+    (Boolean(activeFpSession) && loadingPractice);
 
   const trackSvgUrl = getCircuitTrackMap(
     selectedRace.circuit_name,
@@ -295,13 +392,22 @@ export default function WeekendHubPage() {
           Qualifying
         </button>
         {Boolean(selectedRace.has_sprint) && (
-          <button
-            type="button"
-            className={`f1-minimal-tab ${activeTab === "sprint-results" ? "active" : ""}`}
-            onClick={() => setActiveTab("sprint-results")}
-          >
-            Sprint Results
-          </button>
+          <>
+            <button
+              type="button"
+              className={`f1-minimal-tab ${activeTab === "sprint-qualifying" ? "active" : ""}`}
+              onClick={() => setActiveTab("sprint-qualifying")}
+            >
+              Sprint Qualifying
+            </button>
+            <button
+              type="button"
+              className={`f1-minimal-tab ${activeTab === "sprint-results" ? "active" : ""}`}
+              onClick={() => setActiveTab("sprint-results")}
+            >
+              Sprint Results
+            </button>
+          </>
         )}
         <button
           type="button"
@@ -309,6 +415,27 @@ export default function WeekendHubPage() {
           onClick={() => setActiveTab("pit-stops")}
         >
           Pit Stop Summary
+        </button>
+        <button
+          type="button"
+          className={`f1-minimal-tab ${activeTab === "fp1" ? "active" : ""}`}
+          onClick={() => setActiveTab("fp1")}
+        >
+          Free Practice 1
+        </button>
+        <button
+          type="button"
+          className={`f1-minimal-tab ${activeTab === "fp2" ? "active" : ""}`}
+          onClick={() => setActiveTab("fp2")}
+        >
+          Free Practice 2
+        </button>
+        <button
+          type="button"
+          className={`f1-minimal-tab ${activeTab === "fp3" ? "active" : ""}`}
+          onClick={() => setActiveTab("fp3")}
+        >
+          Free Practice 3
         </button>
       </div>
 
@@ -687,6 +814,97 @@ export default function WeekendHubPage() {
               </table>
             )}
 
+            {/* 3b. SPRINT QUALIFYING (SQ1 / SQ2 / SQ3) */}
+            {activeTab === "sprint-qualifying" && (
+              <table className="f1-minimal-table" id="sprint-qualifying-table">
+                <thead>
+                  <tr>
+                    <th
+                      className={
+                        sqSortKey === "position"
+                          ? `sort-${sqSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => sqRequestSort("position")}
+                    >
+                      POS. <span className="sort-icon"></span>
+                    </th>
+                    <th
+                      className={
+                        sqSortKey === "car_number"
+                          ? `sort-${sqSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => sqRequestSort("car_number")}
+                    >
+                      NO. <span className="sort-icon"></span>
+                    </th>
+                    <th
+                      className={
+                        sqSortKey === "driver_name"
+                          ? `sort-${sqSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => sqRequestSort("driver_name")}
+                    >
+                      DRIVER <span className="sort-icon"></span>
+                    </th>
+                    <th
+                      className={
+                        sqSortKey === "team_name"
+                          ? `sort-${sqSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => sqRequestSort("team_name")}
+                    >
+                      TEAM <span className="sort-icon"></span>
+                    </th>
+                    <th>SQ1</th>
+                    <th>SQ2</th>
+                    <th className="text-right">SQ3</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedSprintQuali.length > 0 ? (
+                    sortedSprintQuali.map((r, i) => (
+                      <tr key={r.driver_code || r.driver_name || i}>
+                        <td className="cell-pos">{r.position ?? i + 1}</td>
+                        <td className="cell-muted cell-tabular">
+                          {r.car_number ?? "-"}
+                        </td>
+                        <td>
+                          <DriverBadge
+                            name={r.driver_name}
+                            code={r.driver_code}
+                            team={r.team_name}
+                            season={season}
+                            wikiUrl={r.driver_wiki_url}
+                          />
+                        </td>
+                        <td>
+                          <TeamBadge
+                            name={r.team_name}
+                            wikiUrl={r.constructor_wiki_url}
+                          />
+                        </td>
+                        <td className="cell-tabular">{r.sq1_str || "-"}</td>
+                        <td className="cell-tabular">{r.sq2_str || "-"}</td>
+                        <td className="cell-tabular cell-strong text-right">
+                          {r.sq3_str || "-"}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan="7" className="table-state-cell">
+                        No Sprint Qualifying results recorded for this round.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            )}
+
             {/* 4. SPRINT RESULTS */}
             {activeTab === "sprint-results" && (
               <table className="f1-minimal-table" id="sprint-results-table">
@@ -930,6 +1148,121 @@ export default function WeekendHubPage() {
                     <tr>
                       <td colSpan="6" className="table-state-cell">
                         No pit stop telemetry recorded for this round.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            )}
+
+            {/* 6. FREE PRACTICE 1 / 2 / 3 */}
+            {activeFpSession && (
+              <table className="f1-minimal-table" id="weekend-practice-table">
+                <thead>
+                  <tr>
+                    <th
+                      className={
+                        fpSortKey === "position"
+                          ? `sort-${fpSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => fpRequestSort("position")}
+                    >
+                      POS. <span className="sort-icon"></span>
+                    </th>
+                    <th
+                      className={
+                        fpSortKey === "car_number"
+                          ? `sort-${fpSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => fpRequestSort("car_number")}
+                    >
+                      NO. <span className="sort-icon"></span>
+                    </th>
+                    <th
+                      className={
+                        fpSortKey === "driver_name"
+                          ? `sort-${fpSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => fpRequestSort("driver_name")}
+                    >
+                      DRIVER <span className="sort-icon"></span>
+                    </th>
+                    <th
+                      className={
+                        fpSortKey === "team_name"
+                          ? `sort-${fpSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => fpRequestSort("team_name")}
+                    >
+                      TEAM <span className="sort-icon"></span>
+                    </th>
+                    <th
+                      className={
+                        fpSortKey === "best_lap_ms"
+                          ? `sort-${fpSortDir}`
+                          : "sortable"
+                      }
+                      onClick={() => fpRequestSort("best_lap_ms")}
+                    >
+                      BEST LAP / GAP <span className="sort-icon"></span>
+                    </th>
+                    <th
+                      className={`text-right ${
+                        fpSortKey === "laps_completed"
+                          ? `sort-${fpSortDir}`
+                          : "sortable"
+                      }`}
+                      onClick={() => fpRequestSort("laps_completed")}
+                    >
+                      LAPS <span className="sort-icon"></span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sortedPractice.length > 0 ? (
+                    sortedPractice.map((r, i) => {
+                      const isP1 = (r.position ?? i + 1) === 1;
+                      return (
+                        <tr
+                          key={r.driver_code || r.driver_name || i}
+                          className={isP1 ? "row-fastest-lap" : ""}
+                        >
+                          <td className="cell-pos">{r.position ?? i + 1}</td>
+                          <td className="cell-muted cell-tabular">
+                            {r.car_number ?? "-"}
+                          </td>
+                          <td>
+                            <DriverBadge
+                              name={r.driver_name}
+                              code={r.driver_code}
+                              team={r.team_name}
+                              season={season}
+                              wikiUrl={r.driver_wiki_url}
+                            />
+                          </td>
+                          <td>
+                            <TeamBadge
+                              name={r.team_name}
+                              wikiUrl={r.constructor_wiki_url}
+                            />
+                          </td>
+                          <td className="cell-tabular cell-strong">
+                            {r.time_or_gap}
+                          </td>
+                          <td className="cell-tabular text-right">
+                            {r.laps_completed ?? "-"}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  ) : (
+                    <tr>
+                      <td colSpan="6" className="table-state-cell">
+                        No {activeFpSession} results recorded for this round.
                       </td>
                     </tr>
                   )}

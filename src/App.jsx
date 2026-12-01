@@ -9,11 +9,11 @@ import PracticesPage from "./pages/Practices/PracticesPage";
 import SprintsPage from "./pages/Sprints/SprintsPage";
 import StandingsPage from "./pages/Standings/StandingsPage";
 import WeekendHubPage from "./pages/WeekendHub/WeekendHubPage";
-import LapChart from "./pages/LapChart/LapChart";
 import DriversPage from "./pages/Drivers/DriversPage";
 import ConstructorsPage from "./pages/Constructors/ConstructorsPage";
 import CircuitsPage from "./pages/Circuits/CircuitsPage";
 import AnalyticsPage from "./pages/Analytics/AnalyticsPage";
+import TelemetryPage from "./pages/Telemetry/TelemetryPage";
 
 class ViewErrorBoundary extends React.Component {
   constructor(props) {
@@ -70,8 +70,14 @@ export default function App() {
               <Route path="/sprints" element={<SprintsPage />} />
               <Route path="/standings" element={<StandingsPage />} />
               <Route path="/weekend-hub" element={<WeekendHubPage />} />
-              <Route path="/lap-chart" element={<LapChart />} />
-              <Route path="/drivers" element={<DriversPage mode="grid" />} />
+              <Route
+                path="/lap-chart"
+                element={<Navigate to="/race-analytics" replace />}
+              />
+              <Route
+                path="/drivers"
+                element={<DriversPage mode="grid" />}
+              />
               <Route
                 path="/drivers-directory"
                 element={<DriversPage mode="archive" />}
@@ -86,6 +92,11 @@ export default function App() {
               />
               <Route path="/circuits" element={<CircuitsPage />} />
               <Route path="/analytics" element={<AnalyticsPage />} />
+              <Route path="/race-analytics" element={<TelemetryPage />} />
+              <Route
+                path="/telemetry"
+                element={<Navigate to="/race-analytics" replace />}
+              />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
           </ViewErrorBoundary>

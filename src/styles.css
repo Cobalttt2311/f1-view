@@ -4954,6 +4954,1623 @@ table .team-logo-circle {
   }
 }
 
+/* Telemetry Hub & Live Lap Replay */
+.telemetry-hero-banner {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 26px 28px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--f1-border-strong);
+  background-size: cover;
+  background-position: center;
+  margin-bottom: 18px;
+}
+
+.telemetry-hero-sub {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--f1-text-secondary);
+}
+
+.telemetry-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.telemetry-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.telemetry-weather-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.telemetry-weather-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  background: rgba(12, 14, 20, 0.78);
+  border: 1px solid var(--f1-border);
+  font-size: 12px;
+  color: var(--f1-text-secondary);
+}
+
+.telemetry-live-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* AWS Broadcast Control Console (Driver Pickers + Playback + Scrubber) */
+.aws-controls-console {
+  background: #0d0c13;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  padding: 16px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: visible !important;
+  position: relative;
+  z-index: 25;
+}
+
+.aws-console-top-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.aws-console-left,
+.aws-console-right {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aws-console-right {
+  align-items: flex-end;
+}
+
+.aws-console-overline {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.aws-multi-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.aws-multi-dropdown-wrap {
+  position: relative;
+}
+
+.aws-multi-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.aws-multi-trigger-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.aws-multi-chevron {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.55);
+  margin-left: 2px;
+}
+
+.aws-multi-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 295px;
+  background: #11121a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+  z-index: 60;
+  overflow: hidden;
+}
+
+.aws-multi-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.aws-multi-presets {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aws-preset-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--f1-red);
+  cursor: pointer;
+}
+
+.aws-preset-link:hover {
+  text-decoration: underline;
+}
+
+.aws-multi-list {
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.aws-multi-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.aws-multi-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.aws-multi-option.is-checked {
+  background: rgba(225, 6, 0, 0.12);
+}
+
+.aws-multi-option input[type="checkbox"] {
+  accent-color: var(--f1-red);
+  cursor: pointer;
+}
+
+.aws-multi-opt-pos {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+  min-width: 22px;
+}
+
+.aws-active-driver-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.aws-driver-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 10px 0 11px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-left: 3px solid var(--f1-red);
+}
+
+.aws-chip-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.aws-chip-remove:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.aws-playback-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.aws-play-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 7px;
+  background: var(--f1-red);
+  color: #ffffff;
+  border: 1px solid var(--f1-red);
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.aws-play-btn:hover:not(:disabled) {
+  background: #c40500;
+  border-color: #c40500;
+}
+
+.aws-play-btn.is-playing {
+  background: var(--f1-red);
+  border-color: var(--f1-red);
+}
+
+.aws-play-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.aws-console-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.aws-console-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.aws-speed-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aws-speed-btn {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.aws-speed-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.aws-speed-btn.is-active {
+  background: rgba(225, 6, 0, 0.16);
+  color: #ffffff;
+  border-color: var(--f1-red);
+}
+
+.aws-scrubber-bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.aws-scrubber-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+}
+
+.aws-scrubber-lbl {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.aws-scrubber-val {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.aws-scrubber-total {
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 11px;
+}
+
+.aws-scrubber-track-wrap {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  overflow: visible;
+}
+
+.aws-scrubber-progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--f1-red);
+  pointer-events: none;
+}
+
+.aws-scrubber-input {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.aws-scrubber-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--f1-red);
+  cursor: pointer;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+.aws-scrubber-input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.5px solid var(--f1-red);
+  cursor: pointer;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+}
+
+/* Unified F1 AWS Qualifying Analysis Board */
+.aws-quali-board {
+  background: #0d0c13;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  padding: 22px 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.aws-board-top-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.aws-board-f1-logo {
+  height: 22px;
+  width: auto;
+  filter: brightness(0) invert(1);
+  object-fit: contain;
+}
+
+.aws-board-heading {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 20px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+
+.aws-board-comparison-grid {
+  display: grid;
+  grid-template-columns: 0.78fr 1.55fr 0.78fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.aws-driver-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aws-col-overlines {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.aws-col-overlines.is-right {
+  grid-template-columns: 1fr 56px;
+  text-align: right;
+}
+
+.aws-driver-banner {
+  display: grid;
+  grid-template-columns: 56px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px 10px 0;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%);
+}
+
+.aws-driver-banner.is-right {
+  grid-template-columns: 48px 1fr 56px;
+  padding: 10px 0 10px 12px;
+  background: linear-gradient(270deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%);
+}
+
+.aws-pos-box {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+}
+
+.aws-name-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.aws-name-stack.is-right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.aws-first-name {
+  font-family: "Formula1", var(--font-primary);
+  font-size: 12.5px;
+  font-weight: 400;
+  color: #ffffff;
+  line-height: 1.15;
+}
+
+.aws-last-name {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aws-team-name {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.5);
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.aws-logo-box {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aws-team-logo-img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.aws-lap-gap-row {
+  display: grid;
+  grid-template-columns: 1fr 1px 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 6px 0;
+}
+
+.aws-lap-gap-row.is-right .aws-lap-gap-cell {
+  text-align: right;
+}
+
+.aws-lap-gap-divider {
+  width: 1px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.aws-meta-lbl {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.05em;
+  margin-bottom: 3px;
+}
+
+.aws-meta-val {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.aws-lap-pct-wrap {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.aws-vertical-pct-lbl {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.4);
+  text-align: center;
+  border-right: 1px solid rgba(255, 255, 255, 0.14);
+  padding-right: 4px;
+}
+
+.aws-lap-pct-wrap.is-right .aws-vertical-pct-lbl {
+  transform: none;
+  border-right: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  padding-right: 0;
+  padding-left: 4px;
+}
+
+.aws-bars-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aws-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.aws-bar-item.is-right {
+  align-items: flex-end;
+}
+
+.aws-bar-item-lbl {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.05em;
+}
+
+.aws-bar-line {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aws-bar-rail {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: flex-start;
+}
+
+.aws-bar-rail.is-right {
+  justify-content: flex-end;
+}
+
+.aws-bar-fill {
+  height: 100%;
+}
+
+.aws-bar-pct-val {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.aws-bar-line.is-right .aws-bar-pct-val {
+  text-align: left;
+}
+
+.aws-center-map-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aws-track-map-svg {
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  display: block;
+}
+
+.aws-map-turn-num {
+  fill: #ffffff;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11.5px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #0d0c13;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.aws-map-speed-lbl {
+  fill: rgba(255, 255, 255, 0.45);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+/* Extra Compared Drivers Strip (3rd, 4th, 5th+ Drivers — Exact same card size as top row) */
+.aws-extra-drivers-section {
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* 3 Drivers Total (1 Extra): Centered directly below the Track Map with exact card width */
+.aws-extra-row-single {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.aws-extra-row-single .aws-extra-card-sized {
+  width: calc((100% - 32px) * (0.78 / 3.11));
+  min-width: 240px;
+}
+
+/* 4 Drivers Total (2 Extras): Left & Right edges matching top row, empty space in center */
+.aws-extra-center-spacer {
+  width: 100%;
+  min-height: 1px;
+}
+
+/* 5+ Drivers Total (3+ Extras): Horizontal scroll strip where each card has exact standard card width (max 3 visible) */
+.aws-extra-drivers-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 32px) * (0.78 / 3.11));
+  justify-content: space-between;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.aws-extra-drivers-strip .aws-extra-card-sized {
+  scroll-snap-align: start;
+  width: 100%;
+}
+
+.aws-extra-drivers-strip::-webkit-scrollbar {
+  height: 6px;
+}
+
+.aws-extra-drivers-strip::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 999px;
+}
+
+.aws-extra-drivers-strip::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+@media (max-width: 1100px) {
+  .aws-extra-row-single .aws-extra-card-sized {
+    width: calc((100% - 16px) / 2);
+  }
+  .aws-extra-drivers-strip {
+    grid-auto-columns: calc((100% - 16px) / 2);
+    justify-content: start;
+  }
+}
+
+@media (max-width: 720px) {
+  .aws-extra-row-single .aws-extra-card-sized {
+    width: 100%;
+  }
+  .aws-extra-drivers-strip {
+    grid-auto-columns: 88%;
+    justify-content: start;
+  }
+}
+
+.aws-charts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.aws-chart-panel {
+  background: rgba(255, 255, 255, 0.015);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 6px;
+}
+
+.aws-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.aws-chart-svg {
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+  display: block;
+}
+
+.aws-zone-speed-lbl {
+  fill: rgba(255, 255, 255, 0.45);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.aws-turn-num-lbl {
+  fill: #ffffff;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.aws-yaxis-title {
+  fill: rgba(255, 255, 255, 0.45);
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.aws-yaxis-bound {
+  fill: #ffffff;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 9.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 1020px) {
+  .aws-board-comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.telemetry-map-stage {
+  padding: 12px 16px 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.telemetry-track-svg {
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  display: block;
+}
+
+.telemetry-map-legend {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11.5px;
+  color: var(--f1-text-secondary);
+}
+
+.telemetry-map-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.telemetry-map-key i {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.telemetry-map-turn {
+  fill: rgba(255, 255, 255, 0.55);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.telemetry-map-driver-tag {
+  font-family: "Formula1", var(--font-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.telemetry-charts-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.telemetry-chart-card {
+  background: var(--f1-surface-900);
+  border: 1px solid var(--f1-border);
+  border-radius: var(--radius-lg);
+  padding: 14px 18px;
+}
+
+.telemetry-chart-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.telemetry-chart-title {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.telemetry-chart-unit {
+  font-size: 11px;
+  color: var(--f1-text-muted);
+}
+
+.telemetry-chart-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.telemetry-chart-svg {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  display: block;
+}
+
+.telemetry-axis-lbl {
+  fill: var(--f1-text-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-corner-tick {
+  fill: rgba(255, 255, 255, 0.45);
+  font-size: 8.5px;
+  font-weight: 600;
+}
+
+/* Broadcast Tyre Strategy Board (Pos | Team Logo | 3-Letter Code | Delta | M/S/H + Colored Stint Bar) */
+.f1-stint-board {
+  background: #0d0c13;
+  overflow: visible !important;
+}
+
+.f1-stint-session-dropdown {
+  min-width: 145px;
+}
+
+.f1-stint-stage {
+  padding: 16px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.f1-stint-header-row {
+  display: grid;
+  grid-template-columns: 125px 1fr;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 6px;
+}
+
+.f1-stint-driver-head-spacer {
+  height: 1px;
+}
+
+.f1-stint-axis-track {
+  position: relative;
+  height: 18px;
+}
+
+.f1-stint-axis-lbl {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.f1-stint-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.f1-stint-row {
+  display: grid;
+  grid-template-columns: 125px 1fr;
+  align-items: center;
+  gap: 18px;
+  min-height: 28px;
+}
+
+.f1-stint-driver-cell {
+  display: grid;
+  grid-template-columns: 24px 26px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.f1-stint-pos-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.f1-stint-team-logo-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 20px;
+}
+
+.f1-stint-team-logo {
+  max-width: 22px;
+  max-height: 18px;
+  object-fit: contain;
+}
+
+.f1-stint-driver-code {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.f1-stint-timeline-cell {
+  position: relative;
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+
+.f1-stint-vgrid {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+}
+
+.f1-stint-bar-group {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 6px;
+}
+
+.f1-stint-tyre-icon {
+  width: 19px;
+  height: 19px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.f1-stint-compound-letter {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11.5px;
+  font-weight: 800;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.f1-stint-bar-line {
+  flex: 1;
+  height: 7px;
+  border-radius: 1.5px;
+  min-width: 4px;
+}
+
+.f1-stint-bar-line.is-used {
+  opacity: 0.72;
+}
+
+.f1-stint-stop-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.telemetry-tyre-svg-sm {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.telemetry-tyre-svg-md {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.telemetry-pirelli-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-top: 1px solid var(--f1-border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.telemetry-pirelli-compounds {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.telemetry-pirelli-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "Formula1", var(--font-primary);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.telemetry-total-stops {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.telemetry-total-stops strong {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 22px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.telemetry-total-stops span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--f1-text-muted);
+  letter-spacing: 0.06em;
+}
+
+/* F1 Live Timing Monitor Table Style (Gambar 1 Reference: Pill Badges + Alternating Dark Rows) */
+.f1-live-timing-panel {
+  background: #0b0c12;
+  overflow: visible !important;
+}
+
+.f1-live-timing-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.f1-live-timing-scroll::-webkit-scrollbar {
+  height: 7px;
+}
+
+.f1-live-timing-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.f1-live-timing-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+}
+
+.f1-live-timing-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.f1-live-timing-table.is-lap-matrix {
+  width: max-content;
+  min-width: 100%;
+}
+
+.f1-live-timing-table thead th {
+  background: #141722;
+  color: rgba(255, 255, 255, 0.65);
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  white-space: nowrap;
+}
+
+.f1-live-timing-table tbody tr {
+  background: #0c0e15;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.12s ease;
+}
+
+.f1-live-timing-table tbody tr:nth-child(even) {
+  background: #10131c;
+}
+
+.f1-live-timing-table tbody tr:hover {
+  background: #171b28;
+}
+
+.f1-live-timing-table tbody td {
+  padding: 8px 14px;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sticky Left POSITION Column for Race Lap Matrix */
+.f1-live-timing-table .is-sticky-driver {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: inherit;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.f1-live-timing-table thead th.is-sticky-driver {
+  background: #141722;
+  z-index: 5;
+}
+
+.f1-lt-driver-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 115px;
+}
+
+.f1-lt-pos {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  min-width: 20px;
+  text-align: right;
+}
+
+.f1-lt-team-bar {
+  width: 3.5px;
+  height: 18px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.f1-lt-team-logo {
+  width: 20px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.f1-lt-code {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+}
+
+.f1-lt-surname {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* F1 Live Timing Pill Badges (Purple & Green) */
+.f1-lt-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.f1-lt-pill.is-purple {
+  background: #9333ea;
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(147, 51, 234, 0.35);
+}
+
+.f1-lt-pill.is-green {
+  background: #15803d;
+  color: #bbf7d0;
+}
+
+/* Regular Lap / Sector White Timing Text */
+.f1-lt-regular-text {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.f1-lt-gap {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.f1-lt-speed {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.f1-lt-empty {
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 12px;
+}
+
+.telemetry-tyre-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Qualifying Analysis Card: 3-Sector Strip (Purple / Green / Yellow) */
+.aws-sector-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.aws-sector-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.aws-sector-lbl {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.aws-sector-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+  position: relative;
+}
+
+.aws-sector-bar-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.85);
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.aws-sector-time {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.32);
+  transition: color 0.2s ease;
+}
+
+.aws-sector-cell.is-active .aws-sector-lbl {
+  color: #ffffff;
+}
+
+.aws-sector-cell.is-active .aws-sector-bar-fill {
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.35);
+}
+
+.aws-sector-cell.is-active .aws-sector-time {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.aws-sector-cell.is-purple .aws-sector-lbl,
+.aws-sector-cell.is-purple .aws-sector-time {
+  color: #c084fc;
+}
+
+.aws-sector-cell.is-purple .aws-sector-bar-fill {
+  background: #c084fc;
+  box-shadow: 0 0 8px rgba(192, 132, 252, 0.45);
+}
+
+.aws-sector-cell.is-green .aws-sector-lbl,
+.aws-sector-cell.is-green .aws-sector-time {
+  color: #22c55e;
+}
+
+.aws-sector-cell.is-green .aws-sector-bar-fill {
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.35);
+}
+
+.aws-sector-cell.is-yellow .aws-sector-lbl,
+.aws-sector-cell.is-yellow .aws-sector-time {
+  color: #facc15;
+}
+
+.aws-sector-cell.is-yellow .aws-sector-bar-fill {
+  background: #facc15;
+}
+
+/* Tyre Strategy Custom Tooltip */
+.f1-stint-tooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  transform: translateY(-100%);
+  background: rgba(15, 17, 23, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 9px 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(8px);
+  min-width: 175px;
+}
+
+.f1-stint-tooltip-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.f1-stint-tooltip-team-logo {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.f1-stint-tooltip-code {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #ffffff;
+}
+
+.f1-stint-tooltip-stint {
+  margin-left: auto;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.f1-stint-tooltip-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.f1-stint-tooltip-compound {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.f1-stint-tooltip-tyre-icon {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+}
+
+.f1-stint-tooltip-laps {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  font-variant-numeric: tabular-nums;
+}
+
+.f1-stint-tooltip-count {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+}
+
+.aws-telemetry-tooltip {
+  min-width: 150px;
+}
+
+.aws-telemetry-tooltip-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.aws-telemetry-tooltip-line {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.aws-telemetry-tooltip-code {
+  font-family: "Formula1", var(--font-heading);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: 0.04em;
+}
+
+.aws-telemetry-tooltip-val {
+  margin-left: auto;
+  font-family: "Formula1", var(--font-heading);
+  font-weight: 700;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .telemetry-hero-right {
+    align-items: flex-start;
+  }
+
+  .telemetry-stint-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
 /* Utility Helpers */
 .w-100 {
   width: 100%;
@@ -5299,9 +6916,169 @@ table .team-logo-circle {
   .profile-stats-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  /* Scrollable Tab Bars (Race Analytics & Weekend Hub) */
+  .f1-minimal-tabs-bar,
+  .f1-minimal-tabs {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-wrap: nowrap;
+    scrollbar-width: none;
+  }
+
+  .f1-minimal-tabs-bar::-webkit-scrollbar,
+  .f1-minimal-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .f1-minimal-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+
+  .table-responsive,
+  .f1-live-timing-table-wrap {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Race Analytics Hero & Controls */
+  .telemetry-hero-banner {
+    padding: 18px 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .telemetry-hero-right {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .telemetry-weather-strip {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .aws-controls-console {
+    padding: 12px 14px;
+  }
+
+  .aws-console-top-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .aws-console-left,
+  .aws-console-right {
+    width: 100%;
+  }
+
+  .aws-playback-bar {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .aws-multi-dropdown-wrap {
+    width: 100%;
+  }
+
+  .aws-multi-trigger-btn {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .aws-multi-dropdown-menu {
+    width: 100%;
+    max-width: calc(100vw - 32px);
+    left: 0;
+    right: auto;
+  }
+
+  .aws-board-top-bar {
+    padding: 12px 14px;
+  }
+
+  .aws-board-heading {
+    font-size: 14.5px;
+    line-height: 1.35;
+  }
+
+  .aws-board-comparison-grid {
+    gap: 14px;
+    padding: 14px;
+  }
+
+  .aws-track-map-svg {
+    max-width: 280px;
+    margin: 0 auto;
+  }
+
+  /* Tyre Strategy Mobile Scroll */
+  .f1-stint-board {
+    padding: 14px 12px;
+  }
+
+  .f1-stint-stage {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  .f1-stint-header-row,
+  .f1-stint-rows {
+    min-width: 620px;
+  }
+
+  .telemetry-pirelli-legend {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  /* Laptime Records Toolbar */
+  .f1-laptime-records-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
 }
 
 @media (max-width: 520px) {
+  .aws-sector-strip {
+    gap: 4px;
+  }
+
+  .aws-sector-lbl {
+    font-size: 8.5px;
+  }
+
+  .aws-sector-time {
+    font-size: 10px;
+  }
+
+  .aws-driver-banner {
+    padding: 8px 10px;
+  }
+
+  .aws-driver-last {
+    font-size: 16px;
+  }
+
+  .aws-gap-val,
+  .aws-laptime-val {
+    font-size: 16px;
+  }
+
+  .f1-stint-tooltip {
+    max-width: calc(100vw - 24px);
+    font-size: 11px;
+  }
   .sync-pill,
   .brand-slash-divider {
     display: none;

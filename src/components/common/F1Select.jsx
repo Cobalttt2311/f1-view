@@ -34,7 +34,7 @@ export default function F1Select({
   }, []);
 
   const selected = options.find((o) => String(o.value) === String(value));
-  const displayLabel = selected ? selected.label : placeholder;
+  const displayLabel = selected ? selected.renderLabel || selected.label : placeholder;
 
   const handleSelect = (optValue) => {
     onChange(optValue);
@@ -75,7 +75,7 @@ export default function F1Select({
                 className={`f1-custom-select-option ${isSelected ? "selected" : ""}`}
                 onClick={() => handleSelect(opt.value)}
               >
-                <span>{opt.label}</span>
+                {opt.renderOption ? opt.renderOption : <span>{opt.label}</span>}
               </div>
             );
           })}
