@@ -91,7 +91,18 @@ export default function App() {
                 element={<ConstructorsPage mode="archive" />}
               />
               <Route path="/circuits" element={<CircuitsPage />} />
-              <Route path="/analytics" element={<AnalyticsPage />} />
+              <Route
+                path="/season-insights"
+                element={<AnalyticsPage mode="season" />}
+              />
+              <Route
+                path="/hall-of-fame"
+                element={<AnalyticsPage mode="hall-of-fame" />}
+              />
+              <Route
+                path="/analytics"
+                element={<Navigate to="/season-insights" replace />}
+              />
               <Route path="/race-analytics" element={<TelemetryPage />} />
               <Route
                 path="/telemetry"

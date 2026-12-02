@@ -26,7 +26,8 @@ const DRAWER_LINKS = [
   { to: "/constructors", label: "Constructors" },
   { to: "/constructors-directory", label: "Constructors Directory" },
   { to: "/circuits", label: "Circuits Directory" },
-  { to: "/analytics", label: "Analytics" },
+  { to: "/season-insights", label: "Season Insights" },
+  { to: "/hall-of-fame", label: "Hall of Fame" },
 ];
 
 export default function Header() {

@@ -126,6 +126,7 @@ export const F1Api = {
   getConstructorOneTwos: () => fetchJson("/analytics/constructor-one-twos"),
   getYoungestWinners: () => fetchJson("/analytics/youngest-winners"),
   getCircuitMasters: () => fetchJson("/analytics/circuit-masters"),
+  getHallOfFame: () => fetchJson("/analytics/hall-of-fame"),
 
   // System Sync Metadata
   getLastSync: () => fetchJson("/analytics/last-sync"),

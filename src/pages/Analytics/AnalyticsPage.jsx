@@ -23,6 +23,7 @@ import {
 } from "../../utils/f1Assets";
 
 const METRIC_TITLES = {
+  "world-champions": "WORLD CHAMPIONS HALL OF FAME",
   "biggest-movers": "GREATEST COMEBACKS & POSITIONS GAINED",
   "pit-stops-eff": "PIT STOP EFFICIENCY & DURATION BY TEAM",
   "teammate-quali": "TEAMMATE QUALIFYING BATTLES",
@@ -40,6 +41,8 @@ const METRIC_TITLES = {
 };
 
 const METRIC_DESCRIPTIONS = {
+  "world-champions":
+    "Formula 1 World Drivers' Champions across history with editorial biographies and championship years.",
   "biggest-movers":
     "Drivers who gained the most positions from their starting grid slot to the checkered flag.",
   "pit-stops-eff":
@@ -70,11 +73,12 @@ const METRIC_DESCRIPTIONS = {
     "Drivers with the most victories at a single specific circuit.",
 };
 
-export default function AnalyticsPage() {
+export default function AnalyticsPage({ mode = "season" }) {
   const { season } = useSeason();
-  const [category, setCategory] = useState("seasonal");
-  const [seasonalMetric, setSeasonalMetric] = useState("biggest-movers");
-  const [historicalMetric, setHistoricalMetric] = useState("pole-to-win");
+  const category = mode === "hall-of-fame" ? "historical" : "seasonal";
+  const [seasonalMetric, setSeasonalMetric] = useState("teammate-quali");
+  const [historicalMetric, setHistoricalMetric] = useState("world-champions");
+  const [selectedChampion, setSelectedChampion] = useState(null);
 
   const { data: seasonalData = [], isLoading: loadingSeasonal } = useQuery({
     queryKey: ["seasonalAnalytics", season, seasonalMetric],
@@ -99,7 +103,9 @@ export default function AnalyticsPage() {
     queryKey: ["historicalAnalytics", historicalMetric],
     queryFn: async () => {
       let res;
-      if (historicalMetric === "pole-to-win")
+      if (historicalMetric === "world-champions")
+        res = await F1Api.getHallOfFame();
+      else if (historicalMetric === "pole-to-win")
         res = await F1Api.getPoleToWinRate();
       else if (historicalMetric === "dnf-circuits")
         res = await F1Api.getHighDnfCircuits();
@@ -124,7 +130,17 @@ export default function AnalyticsPage() {
   const isLoading =
     category === "seasonal" ? loadingSeasonal : loadingHistorical;
   const rawCurrent = category === "seasonal" ? seasonalData : historicalData;
-  const currentData = Array.isArray(rawCurrent) ? rawCurrent : [];
+  const rawList = Array.isArray(rawCurrent) ? rawCurrent : [];
+  const currentData = useMemo(() => {
+    if (category === "historical" && historicalMetric === "pole-to-win") {
+      return [...rawList].sort(
+        (a, b) =>
+          Number(b?.pole_to_win_percentage ?? 0) -
+          Number(a?.pole_to_win_percentage ?? 0)
+      );
+    }
+    return rawList;
+  }, [rawList, category, historicalMetric]);
 
   const visibleColumns = useMemo(() => {
     if (!currentData.length || !currentData[0]) return [];
@@ -133,11 +149,9 @@ export default function AnalyticsPage() {
     );
   }, [currentData]);
 
-  const initialKey = visibleColumns.length > 0 ? visibleColumns[0] : null;
-
   const { sortedData, sortKey, sortDir, requestSort } = useTableSort(
     currentData,
-    initialKey
+    null
   );
 
   // Normalize teammate battles whether backend returns per-driver rows or paired rows
@@ -351,30 +365,13 @@ export default function AnalyticsPage() {
       <div className="f1-page-header">
         <div>
           <span className="page-overline">
-            TELEMETRY INTELLIGENCE & HISTORICAL RECORDS
+            {category === "seasonal"
+              ? `${season} TEAM & DRIVER INSIGHTS`
+              : "LEGENDARY MILESTONES & RECORDS"}
           </span>
           <h2 className="page-main-title">
-            Advanced Intelligence & Telemetry Analytics
+            {category === "seasonal" ? "Season Insights" : "Hall of Fame"}
           </h2>
-        </div>
-
-        <div className="f1-segmented-tabs">
-          <button
-            id="btn-cat-seasonal"
-            type="button"
-            className={`seg-tab-btn ${category === "seasonal" ? "active" : ""}`}
-            onClick={() => setCategory("seasonal")}
-          >
-            {season} Season Telemetry
-          </button>
-          <button
-            id="btn-cat-historical"
-            type="button"
-            className={`seg-tab-btn ${category === "historical" ? "active" : ""}`}
-            onClick={() => setCategory("historical")}
-          >
-            All-Time Historical Records
-          </button>
         </div>
       </div>
 
@@ -385,31 +382,31 @@ export default function AnalyticsPage() {
             id="seasonal-metrics-container"
             className="analytics-picker-row"
           >
-            <span className="picker-overline">SEASONAL METRIC</span>
+            <span className="picker-overline"></span>
             <F1Select
               id="seasonal-metric-select"
               value={seasonalMetric}
               onChange={(val) => setSeasonalMetric(val)}
               options={[
                 {
-                  value: "biggest-movers",
-                  label: "Greatest Comebacks & Positions Gained",
-                },
-                {
-                  value: "pit-stops-eff",
-                  label: "Pit Stop Efficiency & Duration by Team",
-                },
-                {
                   value: "teammate-quali",
-                  label: "Teammate Qualifying Battles",
+                  label: "Teammate H2H",
+                },
+                {
+                  value: "points-progression",
+                  label: "Points Trajectory",
                 },
                 {
                   value: "driver-form",
                   label: "Driver Rolling Form",
                 },
                 {
-                  value: "points-progression",
-                  label: "Cumulative Season Points Trajectory",
+                  value: "pit-stops-eff",
+                  label: "Pit Stop Efficiency",
+                },
+                {
+                  value: "biggest-movers",
+                  label: "Biggest Movers",
                 },
               ]}
             />
@@ -419,56 +416,56 @@ export default function AnalyticsPage() {
             id="historical-metrics-container"
             className="analytics-picker-row"
           >
-            <span className="picker-overline">HISTORICAL METRIC</span>
+            <span className="picker-overline"></span>
             <F1Select
               id="historical-metric-select"
               value={historicalMetric}
               onChange={(val) => setHistoricalMetric(val)}
               options={[
                 {
-                  value: "pole-to-win",
-                  label: "Pole-to-Win Conversion Rate",
-                },
-                {
-                  value: "dnf-circuits",
-                  label: "High DNF & Incident-Prone Tracks",
-                },
-                {
-                  value: "deep-grid-wins",
-                  label: "Miracle Wins from Deepest Grid",
-                },
-                {
-                  value: "most-laps-led",
-                  label: "All-Time Laps Led",
-                },
-                {
-                  value: "fastest-speeds",
-                  label: "Fastest Race Speed Traps Recorded in History",
+                  value: "world-champions",
+                  label: "World Champions Hall of Fame",
                 },
                 {
                   value: "all-time-winners",
                   label: "All-Time Grand Prix Winners",
                 },
                 {
-                  value: "constructor-one-twos",
-                  label: "Constructor 1-2 Finishes in History",
+                  value: "circuit-masters",
+                  label: "King of the Circuit",
                 },
                 {
                   value: "youngest-winners",
                   label: "Youngest Race Winners in F1 History",
                 },
                 {
-                  value: "circuit-masters",
-                  label: "King of the Circuit",
+                  value: "fastest-speeds",
+                  label: "Fastest Race Speed Traps Recorded in History",
+                },
+                {
+                  value: "pole-to-win",
+                  label: "Pole-to-Win Conversion Rate",
+                },
+                {
+                  value: "most-laps-led",
+                  label: "All-Time Laps Led",
+                },
+                {
+                  value: "deep-grid-wins",
+                  label: "Miracle Wins from Deepest Grid",
+                },
+                {
+                  value: "dnf-circuits",
+                  label: "High DNF & Incident-Prone Tracks",
+                },
+                {
+                  value: "constructor-one-twos",
+                  label: "Constructor 1-2 Finishes in History",
                 },
               ]}
             />
           </div>
         )}
-
-        <span id="analytics-card-badge" className="f1-minimal-pill">
-          {category === "seasonal" ? `${season} SEASON` : "ALL-TIME RECORD"}
-        </span>
       </div>
 
       {/* ANALYTICS CONTENT PANEL */}
@@ -486,7 +483,7 @@ export default function AnalyticsPage() {
             <p className="panel-subtitle-desc" id="analytics-card-desc">
               {
                 METRIC_DESCRIPTIONS[
-                  category === "seasonal" ? seasonalMetric : historicalMetric
+                category === "seasonal" ? seasonalMetric : historicalMetric
                 ]
               }
             </p>
@@ -496,8 +493,8 @@ export default function AnalyticsPage() {
         <div>
           {isLoading ? (
             category === "seasonal" &&
-            (seasonalMetric === "driver-form" ||
-              seasonalMetric === "points-progression") ? (
+              (seasonalMetric === "driver-form" ||
+                seasonalMetric === "points-progression") ? (
               <ChartSkeleton />
             ) : category === "seasonal" &&
               seasonalMetric === "teammate-quali" ? (
@@ -506,6 +503,15 @@ export default function AnalyticsPage() {
                   count={6}
                   gridClass="h2h-battles-grid"
                   cardHeight={120}
+                />
+              </div>
+            ) : category === "historical" &&
+              historicalMetric === "world-champions" ? (
+              <div className="p-3">
+                <CardGridSkeleton
+                  count={6}
+                  gridClass="hof-champions-grid"
+                  cardHeight={280}
                 />
               </div>
             ) : (
@@ -522,6 +528,44 @@ export default function AnalyticsPage() {
             </div>
           ) : category === "seasonal" && seasonalMetric === "teammate-quali" ? (
             renderTeammateBattles()
+          ) : category === "historical" &&
+            historicalMetric === "world-champions" ? (
+            currentData.length > 0 ? (
+              <div className="p-3">
+                <div className="hof-champions-grid">
+                  {currentData.map((ch) => (
+                    <article
+                      key={ch.slug}
+                      className="hof-champion-card"
+                      onClick={() => setSelectedChampion(ch)}
+                    >
+                      <div className="hof-card-img-wrap">
+                        {ch.image_path ? (
+                          <img
+                            src={ch.image_path}
+                            alt={ch.driver_name}
+                            className="hof-card-img"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <div className="hof-card-img-fallback">
+                            <i className="fa-solid fa-trophy"></i>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="hof-card-body">
+                        <h4 className="hof-card-name">{ch.driver_name}</h4>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="f1-empty-state">
+                No World Champions Hall of Fame data available yet.
+              </div>
+            )
           ) : Array.isArray(sortedData) &&
             sortedData.length > 0 &&
             visibleColumns.length > 0 ? (
@@ -643,6 +687,51 @@ export default function AnalyticsPage() {
           )}
         </div>
       </div>
+
+      {selectedChampion && (
+        <div
+          className="hof-modal-overlay"
+          onClick={() => setSelectedChampion(null)}
+        >
+          <div
+            className="hof-modal-card"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="hof-modal-hero">
+              {selectedChampion.image_path && (
+                <img
+                  src={selectedChampion.image_path}
+                  alt={selectedChampion.driver_name}
+                />
+              )}
+              <button
+                type="button"
+                className="hof-modal-close"
+                onClick={() => setSelectedChampion(null)}
+                aria-label="Close"
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <div className="hof-modal-content">
+              <div className="hof-card-header">
+                <h3 className="hof-card-name" style={{ fontSize: "22px" }}>
+                  {selectedChampion.nationality && (
+                    <CountryFlag
+                      name={selectedChampion.nationality}
+                      size={20}
+                    />
+                  )}
+                  <span>{selectedChampion.driver_name}</span>
+                </h3>
+              </div>
+
+              <p className="hof-modal-bio">{selectedChampion.bio}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

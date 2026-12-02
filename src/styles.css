@@ -5712,73 +5712,22 @@ table .team-logo-circle {
   border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* 3 Drivers Total (1 Extra): Centered directly below the Track Map with exact card width */
-.aws-extra-row-single {
+/* 3+ Drivers: Unified Flexbox Wrap Full-Width (Zero Empty Space on 3, 4, 5, 7+ Drivers) */
+.aws-extra-drivers-wrap {
   display: flex;
-  justify-content: center;
-  width: 100%;
-}
-
-.aws-extra-row-single .aws-extra-card-sized {
-  width: calc((100% - 32px) * (0.78 / 3.11));
-  min-width: 240px;
-}
-
-/* 4 Drivers Total (2 Extras): Left & Right edges matching top row, empty space in center */
-.aws-extra-center-spacer {
-  width: 100%;
-  min-height: 1px;
-}
-
-/* 5+ Drivers Total (3+ Extras): Horizontal scroll strip where each card has exact standard card width (max 3 visible) */
-.aws-extra-drivers-strip {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - 32px) * (0.78 / 3.11));
-  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  padding-bottom: 10px;
-  -webkit-overflow-scrolling: touch;
-}
-
-.aws-extra-drivers-strip .aws-extra-card-sized {
-  scroll-snap-align: start;
   width: 100%;
 }
 
-.aws-extra-drivers-strip::-webkit-scrollbar {
-  height: 6px;
-}
-
-.aws-extra-drivers-strip::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 999px;
-}
-
-.aws-extra-drivers-strip::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-}
-
-@media (max-width: 1100px) {
-  .aws-extra-row-single .aws-extra-card-sized {
-    width: calc((100% - 16px) / 2);
-  }
-  .aws-extra-drivers-strip {
-    grid-auto-columns: calc((100% - 16px) / 2);
-    justify-content: start;
-  }
+.aws-extra-drivers-wrap .aws-extra-card-sized {
+  flex: 1 1 300px;
+  min-width: 0;
 }
 
 @media (max-width: 720px) {
-  .aws-extra-row-single .aws-extra-card-sized {
-    width: 100%;
-  }
-  .aws-extra-drivers-strip {
-    grid-auto-columns: 88%;
-    justify-content: start;
+  .aws-extra-drivers-wrap .aws-extra-card-sized {
+    flex: 1 1 100%;
   }
 }
 
@@ -6570,6 +6519,227 @@ table .team-logo-circle {
   font-family: "Formula1", var(--font-heading);
   font-weight: 700;
   color: #ffffff;
+}
+
+/* World Champions Hall of Fame Grid & Modal */
+.hof-champions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 1100px) {
+  .hof-champions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .hof-champions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hof-champion-card {
+  background: #0a0b10;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 10px 10px 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hof-champion-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.hof-card-img-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0b0c10;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.hof-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.hof-champion-card:hover .hof-card-img {
+  transform: scale(1.04);
+}
+
+.hof-card-img-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  color: rgba(255, 255, 255, 0.2);
+}
+
+.hof-titles-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(225, 6, 0, 0.92);
+  color: #ffffff;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.hof-card-body {
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hof-card-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hof-card-name {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.hof-years-pill {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 11px;
+  font-weight: 700;
+  color: #facc15;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.25);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
+.hof-card-bio {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.72);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.hof-card-footer {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+}
+
+.hof-card-stats {
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 600;
+}
+
+.hof-read-more {
+  color: #e10600;
+  font-weight: 700;
+}
+
+.hof-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.hof-modal-card {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #10121a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.hof-modal-hero {
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #090a0f;
+}
+
+.hof-modal-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hof-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(10, 11, 16, 0.8);
+  color: #ffffff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hof-modal-content {
+  padding: 20px 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.hof-modal-bio {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: pre-line;
 }
 
 @media (max-width: 640px) {

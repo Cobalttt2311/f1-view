@@ -2310,36 +2310,9 @@ export default function TelemetryPage() {
                         );
                       };
 
-                      // Case 1: 3 total drivers (1 extra) -> Centered below the track map
-                      if (extras.length === 1) {
-                        return (
-                          <div className="aws-extra-drivers-section">
-                            <div className="aws-extra-row-single">
-                              <div className="aws-extra-card-sized">
-                                {renderExtraCard(extras[0], 0, false)}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      // Case 2: 4 total drivers (2 extras) -> Left & Right edges matching top row, empty space in center
-                      if (extras.length === 2) {
-                        return (
-                          <div className="aws-extra-drivers-section">
-                            <div className="aws-board-comparison-grid">
-                              {renderExtraCard(extras[0], 0, false)}
-                              <div className="aws-extra-center-spacer" />
-                              {renderExtraCard(extras[1], 1, true)}
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      // Case 3: 5+ total drivers (3+ extras) -> Horizontal scroll strip with exact standard card width (max 3 visible)
                       return (
                         <div className="aws-extra-drivers-section">
-                          <div className="aws-extra-drivers-strip">
+                          <div className="aws-extra-drivers-wrap">
                             {extras.map((drv, eIdx) => (
                               <div
                                 key={drv.driver_code}
