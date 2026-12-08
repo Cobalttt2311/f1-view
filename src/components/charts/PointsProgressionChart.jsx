@@ -31,9 +31,15 @@ ChartJS.register(
   Legend
 );
 
+function formatPointsValue(val) {
+  if (val === null || val === undefined || Number.isNaN(val)) return "-";
+  return Number.isInteger(val) ? String(val) : val.toFixed(1);
+}
+
 export default function PointsProgressionChart({ rawData }) {
   const { season } = useSeason();
-  const [selectedDrivers, setSelectedDrivers] = useState(null); // null = initial top 8 default
+  const [matrixMode, setMatrixMode] = useState("round"); // "round" | "cumulative"
+  const [selectedDrivers, setSelectedDrivers] = useState(null); // null = top 8 in chart, all in matrix
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const filterRef = useRef(null);
 
@@ -84,7 +90,8 @@ export default function PointsProgressionChart({ rawData }) {
       if (!roundMap[r.round]) {
         const shortGp = (r.grand_prix || "")
           .replace(/ Grand Prix$/, "")
-          .replace(/ GP$/, "");
+          .replace(/ GP$/, "")
+          .trim();
         roundMap[r.round] = `R${r.round} ${shortGp}`.trim();
       }
     });
@@ -94,7 +101,7 @@ export default function PointsProgressionChart({ rawData }) {
       .sort((a, b) => a - b);
     const roundLabels = sortedRounds.map((rnd) => roundMap[rnd]);
 
-    // 2. Group cumulative points by driver
+    // 2. Group cumulative & per-round points by driver
     const driversMap = {};
     rawData.forEach((row) => {
       const dName = row.driver_name || row.driver;
@@ -116,24 +123,39 @@ export default function PointsProgressionChart({ rawData }) {
           teamShort,
           color,
           pointsPerRound: {},
+          racePointsPerRound: {},
           maxPoints: 0,
         };
       }
-      const rawVal = row.cumulative_season_points ?? row.cumulative_points;
-      const val =
-        rawVal !== null && rawVal !== undefined ? Number(rawVal) : null;
-      driversMap[dName].pointsPerRound[row.round] = val;
-      if (val !== null && val > driversMap[dName].maxPoints) {
-        driversMap[dName].maxPoints = val;
+      const rawCum = row.cumulative_season_points ?? row.cumulative_points;
+      const cumVal =
+        rawCum !== null && rawCum !== undefined ? Number(rawCum) : null;
+      const rawRace = row.race_points ?? row.points;
+      const raceVal =
+        rawRace !== null && rawRace !== undefined ? Number(rawRace) : null;
+
+      driversMap[dName].pointsPerRound[row.round] = cumVal;
+      driversMap[dName].racePointsPerRound[row.round] = raceVal;
+      if (cumVal !== null && cumVal > driversMap[dName].maxPoints) {
+        driversMap[dName].maxPoints = cumVal;
       }
     });
 
     const driverNames = Object.keys(driversMap).sort(
       (a, b) => driversMap[b].maxPoints - driversMap[a].maxPoints
     );
+    const maxSeasonPoints = driverNames.reduce(
+      (max, name) => Math.max(max, driversMap[name].maxPoints || 0),
+      0
+    );
 
     const isDriverActive = (name, idx) => {
-      if (selectedDrivers === null) return idx < 8; // Top 8 active by default
+      if (selectedDrivers === null) return idx < 8;
+      return Boolean(selectedDrivers[name]);
+    };
+
+    const isMatrixDriverActive = (name) => {
+      if (selectedDrivers === null) return true;
       return Boolean(selectedDrivers[name]);
     };
 
@@ -156,12 +178,15 @@ export default function PointsProgressionChart({ rawData }) {
     });
 
     return {
+      sortedRounds,
       labels: sortedRounds.map((rnd) => String(rnd)),
       roundTitles: roundLabels,
       datasets,
       driverNames,
       driversMap,
+      maxSeasonPoints,
       isDriverActive,
+      isMatrixDriverActive,
     };
   }, [rawData, standingsData, selectedDrivers, season]);
 
@@ -173,7 +198,7 @@ export default function PointsProgressionChart({ rawData }) {
     );
   }
 
-  const toggleDriver = (name, idx) => {
+  const toggleDriver = (name) => {
     setSelectedDrivers((prev) => {
       const base = {};
       chartData.driverNames.forEach((d, i) => {
@@ -299,6 +324,10 @@ export default function PointsProgressionChart({ rawData }) {
     },
   };
 
+  const visibleMatrixDrivers = chartData.driverNames.filter((name) =>
+    chartData.isMatrixDriverActive(name)
+  );
+
   return (
     <div className="f1-telemetry-chart-block">
       {/* 1. FILTER & PRESET CONTROL BAR */}
@@ -356,7 +385,7 @@ export default function PointsProgressionChart({ rawData }) {
                       <input
                         type="checkbox"
                         checked={chartData.isDriverActive(name, idx)}
-                        onChange={() => toggleDriver(name, idx)}
+                        onChange={() => toggleDriver(name)}
                       />
                       <DriverBadge
                         name={name}
@@ -406,7 +435,7 @@ export default function PointsProgressionChart({ rawData }) {
         </div>
       </div>
 
-      {/* 2. CHART CANVAS + RIGHT-SIDE DRIVER LEGEND RAIL */}
+      {/* 2. TOP: LINE CHART + RIGHT-SIDE DRIVER LEGEND RAIL */}
       <div className="chart-with-side-legend">
         <div className="chart-canvas-flex">
           <div className="chart-canvas-inner">
@@ -424,7 +453,7 @@ export default function PointsProgressionChart({ rawData }) {
                 key={name}
                 type="button"
                 className={`chart-side-legend-row ${active ? "active" : "muted"}`}
-                onClick={() => toggleDriver(name, idx)}
+                onClick={() => toggleDriver(name)}
                 title={`${d.fullName}${d.team ? ` — ${d.team}` : ""} (${d.maxPoints} pts)`}
               >
                 <span
@@ -451,6 +480,132 @@ export default function PointsProgressionChart({ rawData }) {
             );
           })}
         </div>
+      </div>
+
+      {/* 3. BOTTOM: ROUND-BY-ROUND POINTS MATRIX */}
+      <div className="f1-pm-section">
+        <div className="f1-chart-controls-bar f1-pm-toolbar">
+          <div className="f1-chart-controls-left">
+            <span className="f1-pm-section-title">
+              ROUND-BY-ROUND POINTS MATRIX
+            </span>
+            <div
+              className="f1-segmented-toggle"
+              role="tablist"
+              aria-label="Points Mode"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={matrixMode === "round"}
+                className={`f1-segmented-btn ${matrixMode === "round" ? "active" : ""}`}
+                onClick={() => setMatrixMode("round")}
+              >
+                Per Round
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={matrixMode === "cumulative"}
+                className={`f1-segmented-btn ${matrixMode === "cumulative" ? "active" : ""}`}
+                onClick={() => setMatrixMode("cumulative")}
+              >
+                Cumulative
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {visibleMatrixDrivers.length === 0 ? (
+          <div className="f1-empty-state">
+            No drivers selected. Use the driver filter above to display rows.
+          </div>
+        ) : (
+          <div className="f1-points-matrix-wrap">
+            <div className="f1-points-matrix-scroll">
+              <table className="f1-points-matrix-table">
+                <thead>
+                  <tr>
+                    <th className="is-sticky-driver">DRIVER</th>
+                    {chartData.sortedRounds.map((rnd, idx) => (
+                      <th
+                        key={rnd}
+                        className="f1-pm-round-th"
+                        title={chartData.roundTitles[idx]}
+                      >
+                        <span className="f1-pm-round-num">R{rnd}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleMatrixDrivers.map((name) => {
+                    const d = chartData.driversMap[name];
+                    const rank = chartData.driverNames.indexOf(name) + 1;
+                    const logoUrl = d.team ? getTeamLogo(d.team) : null;
+
+                    return (
+                      <tr key={name}>
+                        <td className="is-sticky-driver">
+                          <div className="f1-pm-driver-cell">
+                            <span className="f1-lt-pos">{rank}</span>
+                            {logoUrl && (
+                              <img
+                                src={logoUrl}
+                                alt={d.team}
+                                className="f1-lt-team-logo"
+                                onError={(e) => {
+                                  e.currentTarget.style.display = "none";
+                                }}
+                              />
+                            )}
+                            <span className="f1-lt-code" title={d.fullName}>
+                              {d.code}
+                            </span>
+                            <span className="f1-pm-total-pts">
+                              {formatPointsValue(d.maxPoints)} pt
+                            </span>
+                          </div>
+                        </td>
+
+                        {chartData.sortedRounds.map((rnd, idx) => {
+                          const racePts = d.racePointsPerRound[rnd];
+                          const cumPts = d.pointsPerRound[rnd];
+                          const hasEntry =
+                            racePts !== null && racePts !== undefined;
+                          const rawDisplay =
+                            matrixMode === "round" ? racePts : cumPts;
+                          const displayVal = formatPointsValue(rawDisplay);
+                          const stateClass =
+                            rawDisplay === null || rawDisplay === undefined
+                              ? "is-empty"
+                              : rawDisplay <= 0
+                                ? "is-zero"
+                                : "";
+                          const tooltipText = hasEntry
+                            ? `${chartData.roundTitles[idx]} — ${d.fullName}: +${formatPointsValue(racePts)} pts (Total: ${formatPointsValue(cumPts)} pts)`
+                            : `${chartData.roundTitles[idx]} — ${d.fullName}: No race entry`;
+
+                          return (
+                            <td
+                              key={rnd}
+                              className="f1-pm-cell-td"
+                              title={tooltipText}
+                            >
+                              <div className={`f1-pm-cell ${stateClass}`}>
+                                {displayVal}
+                              </div>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

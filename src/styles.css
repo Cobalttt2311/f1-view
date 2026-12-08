@@ -6254,29 +6254,37 @@ table .team-logo-circle {
   text-transform: uppercase;
 }
 
-/* F1 Live Timing Pill Badges (Purple & Green) */
+/* F1 Live Timing Pill Badges (Purple, Green, Yellow, Pit) */
 .f1-lt-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 3px 10px;
-  border-radius: 4px;
-  font-family: "Formula1", var(--font-heading);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-family: var(--font-sans, inherit);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
   line-height: 1.25;
 }
 
 .f1-lt-pill.is-purple {
-  background: #9333ea;
-  color: #ffffff;
-  box-shadow: 0 0 10px rgba(147, 51, 234, 0.35);
+  background: rgba(168, 85, 247, 0.18);
+  border: 1px solid rgba(192, 132, 252, 0.55);
+  color: #c084fc;
 }
 
 .f1-lt-pill.is-green {
-  background: #15803d;
-  color: #bbf7d0;
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  color: #22c55e;
+}
+
+.f1-lt-pill.is-yellow {
+  background: rgba(250, 204, 21, 0.13);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: #facc15;
 }
 
 /* Regular Lap / Sector White Timing Text */
@@ -7306,4 +7314,383 @@ table .team-logo-circle {
   .driver-card-last-name {
     font-size: 21px;
   }
+}
+
+/* ==========================================================================
+   POINTS TRAJECTORY MATRIX (SEASON INSIGHTS)
+   ========================================================================== */
+.f1-pm-section {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.f1-pm-toolbar {
+  margin-bottom: 12px;
+}
+
+.f1-pm-section-title {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.f1-segmented-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: #0c0e15;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 7px;
+  padding: 3px;
+}
+
+.f1-segmented-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--f1-text-dim);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 5px 11px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+}
+
+.f1-segmented-btn:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.f1-segmented-btn.active {
+  background: rgba(225, 6, 0, 0.18);
+  border-color: rgba(225, 6, 0, 0.52);
+  color: #ffffff;
+}
+
+.f1-points-matrix-wrap {
+  background: #0c0e15;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  overflow: hidden;
+  width: 100%;
+}
+
+.f1-points-matrix-scroll {
+  overflow: auto;
+  max-height: 640px;
+  width: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+
+.f1-points-matrix-scroll::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.f1-points-matrix-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.f1-points-matrix-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+}
+
+.f1-points-matrix-table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.f1-points-matrix-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #141722;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.f1-points-matrix-table thead th.is-sticky-driver {
+  position: sticky;
+  left: 0;
+  z-index: 8;
+  text-align: left;
+  padding: 10px 14px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.f1-pm-round-th {
+  min-width: 52px;
+}
+
+.f1-pm-round-num {
+  display: block;
+  color: #ffffff;
+  font-size: 10.5px;
+  line-height: 1.2;
+}
+
+.f1-pm-round-gp {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--f1-text-dim);
+  letter-spacing: 0.05em;
+  margin-top: 2px;
+}
+
+.f1-points-matrix-table tbody tr {
+  background: #0c0e15;
+  transition: background 0.12s ease;
+}
+
+.f1-points-matrix-table tbody tr:nth-child(even) {
+  background: #10131c;
+}
+
+.f1-points-matrix-table tbody tr:hover {
+  background: #171b28;
+}
+
+.f1-points-matrix-table tbody td {
+  padding: 5px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  vertical-align: middle;
+}
+
+.f1-points-matrix-table tbody td.is-sticky-driver {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: inherit;
+  padding: 6px 14px;
+  border-right: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 6px 0 12px rgba(0, 0, 0, 0.28);
+}
+
+.f1-pm-driver-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 172px;
+}
+
+.f1-lt-pos.is-top-1 {
+  color: #ffd166;
+}
+
+.f1-lt-pos.is-top-2 {
+  color: #e2e8f0;
+}
+
+.f1-lt-pos.is-top-3 {
+  color: #f4a261;
+}
+
+.f1-pm-total-pts {
+  margin-left: auto;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--f1-text-muted);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+
+.f1-pm-cell-td {
+  text-align: center;
+}
+
+.f1-pm-cell {
+  min-width: 44px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #e2e6f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.f1-pm-cell:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.f1-pm-cell.is-zero {
+  color: #64748b;
+  font-weight: 600;
+}
+
+.f1-pm-cell.is-empty {
+  color: #475569;
+  font-weight: 400;
+}
+
+@media (max-width: 768px) {
+  .f1-pm-driver-cell {
+    min-width: 148px;
+    gap: 6px;
+  }
+
+  .f1-pm-cell {
+    min-width: 38px;
+    height: 29px;
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+   F1 LIVE TIMING TOWER TABLE (LAPTIME RECORDS)
+   ========================================================================== */
+.f1-live-timing-table.is-f1-timing-tower thead th {
+  background: #151720;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 11px 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.f1-live-timing-table.is-f1-timing-tower thead th.is-sticky-driver {
+  background: #151720;
+}
+
+.f1-live-timing-table.is-f1-timing-tower tbody tr {
+  background: #11131a;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+}
+
+.f1-live-timing-table.is-f1-timing-tower tbody tr:nth-child(even) {
+  background: #151720;
+}
+
+.f1-live-timing-table.is-f1-timing-tower tbody tr:hover {
+  background: #1b1e2b;
+}
+
+.f1-live-timing-table.is-f1-timing-tower tbody td {
+  padding: 7px 12px;
+}
+
+.f1-live-timing-table.is-f1-timing-tower .f1-lt-surname {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.is-sortable-th {
+  cursor: pointer;
+  user-select: none;
+}
+
+.is-sortable-th:hover {
+  color: #ffffff;
+}
+
+.f1-lt-sort-hdr {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.f1-lt-sort-hdr i {
+  font-size: 9px;
+  opacity: 0.85;
+}
+
+.f1-lt-gap,
+.f1-lt-laps {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #e2e6f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.f1-lt-sector-bar {
+  display: inline-block;
+  width: 24px;
+  height: 6px;
+  border-radius: 1.5px;
+  vertical-align: middle;
+}
+
+.f1-lt-sector-bar.is-purple {
+  background: #b15bfa;
+}
+
+.f1-lt-sector-bar.is-green {
+  background: #22c55e;
+}
+
+.f1-lt-sector-bar.is-yellow {
+  background: #eab308;
+}
+
+.f1-lt-tyre-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.f1-lt-tyre-age {
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #e2e6f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.f1-lt-tyre-age.is-medium {
+  color: #facc15;
+}
+
+.f1-lt-tyre-ring {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 2px solid #f3f4f6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 9.5px;
+  font-weight: 800;
+  line-height: 1;
 }

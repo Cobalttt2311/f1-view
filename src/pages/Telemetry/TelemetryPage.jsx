@@ -255,6 +255,7 @@ function AwsTelemetryChart({
   valueAccessor,
   formatTooltipValue,
   showTurnHeader = false,
+  zeroReferenceLine = false,
 }) {
   const [hoverInfo, setHoverInfo] = useState(null);
   const svgW = 1040;
@@ -394,6 +395,18 @@ function AwsTelemetryChart({
               />
             );
           })}
+
+          {zeroReferenceLine && yMin < 0 && yMax > 0 && (
+            <line
+              x1={padL}
+              y1={yForVal(0)}
+              x2={svgW - padR}
+              y2={yForVal(0)}
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+            />
+          )}
           {Array.from({ length: gridRows + 1 }).map((_, idx) => {
             const gy = topHeaderH + (idx / gridRows) * plotH;
             return (
@@ -601,6 +614,7 @@ export default function TelemetryPage() {
   const [stintSession, setStintSession] = useState("R");
   const [sectorSession, setSectorSession] = useState("R");
   const [lapChartFilter, setLapChartFilter] = useState(null);
+  const [qualiSortAsc, setQualiSortAsc] = useState(true);
 
   const [selectedDrivers, setSelectedDrivers] = useState([]);
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -767,7 +781,17 @@ export default function TelemetryPage() {
     queryKey: ["telemetryQualiSectors", season, selectedRound, "Q"],
     queryFn: async () => {
       const res = await F1Api.getTelemetrySectors(season, selectedRound, "Q");
-      return toArray(res);
+      return toArray(res).map(enrichDriverMeta);
+    },
+    enabled: hasRounds && activeTab === "lap-telemetry" && !!selectedRound,
+  });
+
+  // 3c. Qualifying laps for LAPS count & TYRE compound/age in Qualifying Timing Tower
+  const { data: qualiLapsRaw = [] } = useQuery({
+    queryKey: ["telemetryQualiLaps", season, selectedRound, "Q"],
+    queryFn: async () => {
+      const res = await F1Api.getTelemetryRaceLaps(season, selectedRound, "Q");
+      return toArray(res).map(enrichDriverMeta);
     },
     enabled: hasRounds && activeTab === "lap-telemetry" && !!selectedRound,
   });
@@ -793,6 +817,147 @@ export default function TelemetryPage() {
       },
     };
   }, [qualiSectorsRaw]);
+
+  const qualiTimingRows = useMemo(() => {
+    const lapStats = {};
+    qualiLapsRaw.forEach((r) => {
+      const code = r?.driver_code;
+      if (!code) return;
+      if (!lapStats[code]) {
+        lapStats[code] = {
+          driver_code: code,
+          driver_name: r.driver_name || code,
+          team_name: r.team_name || "",
+          totalLaps: 0,
+          bestLapMs: Infinity,
+          lastCompound: null,
+          lastLapNo: 0,
+          laps: {},
+        };
+      }
+      const lapNo = Number(r.lap_number || 0);
+      if (lapNo > lapStats[code].totalLaps) lapStats[code].totalLaps = lapNo;
+      if (lapNo >= lapStats[code].lastLapNo && r.compound) {
+        lapStats[code].lastLapNo = lapNo;
+        lapStats[code].lastCompound = r.compound;
+      }
+      lapStats[code].laps[lapNo] = r.compound || null;
+      const ms =
+        r.lap_time_ms != null
+          ? Number(r.lap_time_ms)
+          : r.lap_time_sec != null
+            ? Number(r.lap_time_sec) * 1000
+            : null;
+      if (ms != null && ms > 0 && !r.is_pit_out && ms < lapStats[code].bestLapMs) {
+        lapStats[code].bestLapMs = ms;
+      }
+    });
+
+    const codes = new Set([
+      ...qualiSectorsRaw.map((s) => s?.driver_code).filter(Boolean),
+      ...Object.keys(lapStats),
+    ]);
+    if (codes.size === 0) return [];
+
+    let globalBestMs = Infinity;
+    const rawRows = Array.from(codes).map((code) => {
+      const secRow = qualiSectorMap[code] || {};
+      const lapRow = lapStats[code] || {};
+      const fullName = secRow.driver_name || lapRow.driver_name || code;
+      const parts = String(fullName).trim().split(/\s+/);
+      const lastName = (parts[parts.length - 1] || code).toUpperCase();
+      const teamName = secRow.team_name || lapRow.team_name || "";
+
+      const bestMs =
+        secRow.best_lap_ms != null && secRow.best_lap_ms > 0
+          ? Number(secRow.best_lap_ms)
+          : Number.isFinite(lapRow.bestLapMs)
+            ? lapRow.bestLapMs
+            : null;
+      if (bestMs != null && bestMs < globalBestMs) globalBestMs = bestMs;
+
+      let tyreAge = null;
+      if (lapRow.lastCompound && lapRow.totalLaps > 0) {
+        let count = 0;
+        for (let l = lapRow.totalLaps; l >= 1; l--) {
+          const c = lapRow.laps[l];
+          if (!c || c === lapRow.lastCompound) count++;
+          else break;
+        }
+        tyreAge = count > 0 ? count : null;
+      }
+
+      return {
+        driver_code: code,
+        driver_name: fullName,
+        lastName,
+        team_name: teamName,
+        bestMs,
+        bestLapStr:
+          secRow.best_lap_str ||
+          (bestMs != null ? formatMsToSector(bestMs) : "-"),
+        secRow,
+        compound: lapRow.lastCompound || null,
+        tyreAge,
+        totalLaps: lapRow.totalLaps || 0,
+      };
+    });
+
+    const getSectorBar = (ms, minMs, isPurpleFlag) => {
+      if (ms == null) return null;
+      const val = Number(ms);
+      const isPurple =
+        Boolean(isPurpleFlag) || (minMs != null && Math.abs(val - minMs) < 1);
+      const status = isPurple
+        ? "is-purple"
+        : minMs != null && val - minMs <= 500
+          ? "is-green"
+          : "is-yellow";
+      return { status, str: `${(val / 1000).toFixed(3)}s` };
+    };
+
+    const validGlobalBest = Number.isFinite(globalBestMs) ? globalBestMs : null;
+
+    return rawRows
+      .map((r) => ({
+        ...r,
+        isGlobalBest:
+          r.bestMs != null &&
+          validGlobalBest != null &&
+          Math.abs(r.bestMs - validGlobalBest) < 1,
+        gapSec:
+          r.bestMs != null && validGlobalBest != null
+            ? (r.bestMs - validGlobalBest) / 1000
+            : null,
+        s1: getSectorBar(
+          r.secRow.best_s1_ms,
+          qualiSectorMins.s1,
+          r.secRow.is_purple_s1
+        ),
+        s2: getSectorBar(
+          r.secRow.best_s2_ms,
+          qualiSectorMins.s2,
+          r.secRow.is_purple_s2
+        ),
+        s3: getSectorBar(
+          r.secRow.best_s3_ms,
+          qualiSectorMins.s3,
+          r.secRow.is_purple_s3
+        ),
+      }))
+      .sort((a, b) => {
+        if (a.bestMs == null && b.bestMs == null) return 0;
+        if (a.bestMs == null) return 1;
+        if (b.bestMs == null) return -1;
+        return qualiSortAsc ? a.bestMs - b.bestMs : b.bestMs - a.bestMs;
+      });
+  }, [
+    qualiSectorsRaw,
+    qualiLapsRaw,
+    qualiSectorMap,
+    qualiSectorMins,
+    qualiSortAsc,
+  ]);
 
   const renderSectorStrip = (sectorRow, driverLapMs = null) => {
     if (!sectorRow) return null;
@@ -883,7 +1048,7 @@ export default function TelemetryPage() {
     );
   };
 
-  const compDrivers = useMemo(() => {
+  const rawCompDrivers = useMemo(() => {
     const raw = Array.isArray(lapCompData.drivers) ? lapCompData.drivers : [];
     const enriched = raw.map(enrichDriverMeta);
     // Keep order aligned with selectedDrivers
@@ -901,14 +1066,21 @@ export default function TelemetryPage() {
   }, [lapCompData.drivers, selectedDrivers]);
 
   const corners = Array.isArray(lapCompData.corners) ? lapCompData.corners : [];
-  const driverColors = useMemo(() => resolveComparisonColors(compDrivers), [compDrivers]);
 
-  const { maxTimeMs, maxDist, minSpeed, maxSpeed } = useMemo(() => {
+  const {
+    compDrivers,
+    maxTimeMs,
+    maxDist,
+    minSpeed,
+    maxSpeed,
+    minDelta,
+    maxDelta,
+  } = useMemo(() => {
     let mTime = 0;
     let mDist = 0;
     let minS = Infinity;
     let maxS = 0;
-    compDrivers.forEach((d) => {
+    rawCompDrivers.forEach((d) => {
       const pts = d.points || [];
       pts.forEach((p) => {
         if ((p.t ?? 0) > mTime) mTime = p.t ?? 0;
@@ -921,13 +1093,85 @@ export default function TelemetryPage() {
     });
     if (!Number.isFinite(minS)) minS = 50;
     if (maxS <= 0) maxS = 340;
+
+    // Pick fastest driver as 0.000s delta reference
+    let refIdx = 0;
+    let bestLapMs = Infinity;
+    rawCompDrivers.forEach((d, idx) => {
+      if (d.lap_time_ms != null && d.lap_time_ms < bestLapMs) {
+        bestLapMs = d.lap_time_ms;
+        refIdx = idx;
+      }
+    });
+
+    const refDriver = rawCompDrivers[refIdx];
+    const refRawPts = refDriver?.points || [];
+    const refStartT = refRawPts[0]?.t ?? 0;
+    const refPts = refRawPts.map((p) => ({
+      d: p.d ?? 0,
+      t: (p.t ?? 0) - refStartT,
+    }));
+
+    const interpolateRefTime = (targetDist) => {
+      if (refPts.length === 0) return 0;
+      if (targetDist <= refPts[0].d) return refPts[0].t;
+      const last = refPts[refPts.length - 1];
+      if (targetDist >= last.d) return last.t;
+      let lo = 0;
+      let hi = refPts.length - 1;
+      while (lo < hi) {
+        const mid = (lo + hi) >> 1;
+        if (refPts[mid].d < targetDist) lo = mid + 1;
+        else hi = mid;
+      }
+      if (lo === 0) return refPts[0].t;
+      const p0 = refPts[lo - 1];
+      const p1 = refPts[lo];
+      const span = p1.d - p0.d;
+      if (span <= 1e-6) return p1.t;
+      const ratio = (targetDist - p0.d) / span;
+      return p0.t + ratio * (p1.t - p0.t);
+    };
+
+    let minD = 0;
+    let maxD = 0;
+    const enrichedDrivers = rawCompDrivers.map((d, idx) => {
+      const pts = d.points || [];
+      const startT = pts[0]?.t ?? 0;
+      const isRef = idx === refIdx;
+      const nextPts = pts.map((p) => {
+        const delta = isRef
+          ? 0
+          : (((p.t ?? 0) - startT) - interpolateRefTime(p.d ?? 0)) / 1000;
+        if (delta < minD) minD = delta;
+        if (delta > maxD) maxD = delta;
+        return { ...p, delta };
+      });
+      return { ...d, points: nextPts };
+    });
+
+    // Ensure non-zero y-axis span for delta chart
+    if (maxD - minD < 0.05) {
+      minD = -0.1;
+      maxD = 0.2;
+    } else {
+      const pad = Math.max(0.03, (maxD - minD) * 0.1);
+      minD = minD < 0 ? minD - pad : Math.min(0, minD);
+      maxD = maxD + pad;
+    }
+
     return {
+      compDrivers: enrichedDrivers,
       maxTimeMs: mTime,
       maxDist: mDist,
       minSpeed: Math.round(minS),
       maxSpeed: Math.round(maxS),
+      minDelta: Number(minD.toFixed(2)),
+      maxDelta: Number(maxD.toFixed(2)),
     };
-  }, [compDrivers]);
+  }, [rawCompDrivers]);
+
+  const driverColors = useMemo(() => resolveComparisonColors(compDrivers), [compDrivers]);
 
   // Default to full lap visible on load; clicking Run animates from 0 -> maxTimeMs
   useEffect(() => {
@@ -1484,15 +1728,21 @@ export default function TelemetryPage() {
       const lapNo = Number(r.lap_number);
       if (lapNo > maxLap) maxLap = lapNo;
       if (!byDriver[code]) {
+        const parts = String(r.driver_name || code).trim().split(/\s+/);
+        const lastName = (parts[parts.length - 1] || code).toUpperCase();
         byDriver[code] = {
           driver_code: code,
           driver_name: r.driver_name || code,
+          lastName,
           team_name: r.team_name || "",
           position_order:
             r.position_order != null
               ? Number(r.position_order)
               : finishOrderMap[code] ?? 99,
           bestSec: Infinity,
+          totalLaps: 0,
+          lastLapNo: 0,
+          lastCompound: null,
           laps: {},
         };
       }
@@ -1516,7 +1766,15 @@ export default function TelemetryPage() {
         sec,
         str: timeStr,
         isPo,
+        compound: r.compound || null,
       };
+      if (lapNo > byDriver[code].totalLaps) {
+        byDriver[code].totalLaps = lapNo;
+      }
+      if (lapNo >= byDriver[code].lastLapNo && r.compound) {
+        byDriver[code].lastLapNo = lapNo;
+        byDriver[code].lastCompound = r.compound;
+      }
       if (sec != null && sec > 0 && !isPo) {
         if (sec < byDriver[code].bestSec) byDriver[code].bestSec = sec;
         if (sec < globalBestSec) globalBestSec = sec;
@@ -2326,7 +2584,7 @@ export default function TelemetryPage() {
                       );
                     })()}
 
-                  {/* BOTTOM: 3 TELEMETRY CHARTS (SPEED, THROTTLE, BRAKE — NO DELTA) */}
+                  {/* BOTTOM: 4 TELEMETRY CHARTS (SPEED, THROTTLE, BRAKE, DELTA) */}
                   <div className="aws-charts-container">
                     <AwsTelemetryChart
                       axisTitle="SPEED"
@@ -2374,9 +2632,170 @@ export default function TelemetryPage() {
                       valueAccessor={(p) => (p.b ? 1 : 0)}
                       formatTooltipValue={(v) => (v >= 0.5 ? "ON" : "OFF")}
                     />
+                    <AwsTelemetryChart
+                      axisTitle="DELTA"
+                      minLabel={`${minDelta >= 0 ? "+" : ""}${minDelta.toFixed(2)} s`}
+                      maxLabel={`${maxDelta >= 0 ? "+" : ""}${maxDelta.toFixed(2)} s`}
+                      yMin={minDelta}
+                      yMax={maxDelta}
+                      maxDist={maxDist}
+                      currentDist={currentDist}
+                      drivers={compDrivers}
+                      driverColors={driverColors}
+                      corners={corners}
+                      cornerZones={cornerZones}
+                      valueAccessor={(p) => p.delta ?? 0}
+                      formatTooltipValue={(v) =>
+                        `${v >= 0 ? "+" : ""}${v.toFixed(3)} s`
+                      }
+                      zeroReferenceLine
+                    />
                   </div>
                 </div>
               )}
+
+              {qualiTimingRows.length > 0 && (() => {
+                const showTyreCol = qualiTimingRows.some((r) => Boolean(r.compound));
+                const showLapsCol = qualiTimingRows.some((r) => r.totalLaps > 0);
+                return (
+                <div className="f1-minimal-panel f1-live-timing-panel mt-3">
+                  <div className="f1-live-timing-scroll">
+                    <table className="f1-live-timing-table is-f1-timing-tower">
+                      <thead>
+                        <tr>
+                          <th className="text-left">POSITION</th>
+                          <th
+                            className="text-center is-sortable-th"
+                            onClick={() => setQualiSortAsc((v) => !v)}
+                            title="Sort by Best Lap"
+                          >
+                            <span className="f1-lt-sort-hdr">
+                              BEST LAP
+                              <i
+                                className={`fa-solid fa-chevron-${qualiSortAsc ? "down" : "up"}`}
+                              />
+                            </span>
+                          </th>
+                          <th className="text-center">GAP</th>
+                          <th className="text-center">S1</th>
+                          <th className="text-center">S2</th>
+                          <th className="text-center">S3</th>
+                          {showTyreCol && <th className="text-center">TYRE</th>}
+                          {showLapsCol && <th className="text-center">LAPS</th>}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {qualiTimingRows.map((drv, idx) => {
+                          const tColor = drv.team_name
+                            ? getTeamColor(drv.team_name)
+                            : "#64748b";
+                          const compoundMeta = drv.compound
+                            ? getCompoundMeta(drv.compound)
+                            : null;
+
+                          return (
+                            <tr key={drv.driver_code}>
+                              <td className="text-left">
+                                <div className="f1-lt-driver-cell">
+                                  <span className="f1-lt-pos">{idx + 1}</span>
+                                  <span
+                                    className="f1-lt-team-bar"
+                                    style={{ backgroundColor: tColor }}
+                                  />
+                                  <span
+                                    className="f1-lt-surname"
+                                    title={drv.driver_name}
+                                  >
+                                    {drv.lastName}
+                                  </span>
+                                </div>
+                              </td>
+                              <td className="text-center">
+                                {drv.bestMs != null ? (
+                                  <span
+                                    className={`f1-lt-pill ${
+                                      drv.isGlobalBest
+                                        ? "is-purple"
+                                        : "is-green"
+                                    }`}
+                                  >
+                                    {drv.bestLapStr}
+                                  </span>
+                                ) : (
+                                  <span className="f1-lt-empty">-</span>
+                                )}
+                              </td>
+                              <td className="text-center">
+                                <span className="f1-lt-gap">
+                                  {drv.gapSec != null && drv.gapSec > 0.0005
+                                    ? `+${drv.gapSec.toFixed(3)}`
+                                    : ""}
+                                </span>
+                              </td>
+                              {[drv.s1, drv.s2, drv.s3].map((secObj, sIdx) => (
+                                <td
+                                  key={`qsec-${drv.driver_code}-${sIdx}`}
+                                  className="text-center"
+                                  title={
+                                    secObj ? `S${sIdx + 1}: ${secObj.str}` : ""
+                                  }
+                                >
+                                  {secObj ? (
+                                    <span
+                                      className={`f1-lt-sector-bar ${secObj.status}`}
+                                    />
+                                  ) : null}
+                                </td>
+                              ))}
+                              {showTyreCol && (
+                                <td className="text-center">
+                                  {compoundMeta ? (
+                                    <div
+                                      className="f1-lt-tyre-cell"
+                                      title={`${compoundMeta.label}${drv.tyreAge != null ? ` (${drv.tyreAge} laps)` : ""}`}
+                                    >
+                                      {drv.tyreAge != null && (
+                                        <span
+                                          className={`f1-lt-tyre-age ${
+                                            compoundMeta.short === "M"
+                                              ? "is-medium"
+                                              : ""
+                                          }`}
+                                        >
+                                          {drv.tyreAge}
+                                        </span>
+                                      )}
+                                      <span
+                                        className="f1-lt-tyre-ring"
+                                        style={{
+                                          borderColor: compoundMeta.color,
+                                          color: compoundMeta.color,
+                                        }}
+                                      >
+                                        {compoundMeta.short}
+                                      </span>
+                                    </div>
+                                  ) : (
+                                    <span className="f1-lt-empty">-</span>
+                                  )}
+                                </td>
+                              )}
+                              {showLapsCol && (
+                                <td className="text-center">
+                                  <span className="f1-lt-laps">
+                                    {drv.totalLaps > 0 ? drv.totalLaps : "-"}
+                                  </span>
+                                </td>
+                              )}
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                );
+              })()}
             </div>
           )}
 
@@ -2743,6 +3162,12 @@ export default function TelemetryPage() {
                                       ? "-"
                                       : formatMsToSector(sec * 1000));
 
+                                  const pillClass = isPurple
+                                    ? "is-purple"
+                                    : isPersonalBest
+                                      ? "is-green"
+                                      : "is-yellow";
+
                                   return (
                                     <td
                                       key={`lap-c-${drv.driver_code}-${lapNo}`}
@@ -2750,16 +3175,8 @@ export default function TelemetryPage() {
                                     >
                                       {sec == null ? (
                                         <span className="f1-lt-empty">-</span>
-                                      ) : isPurple ? (
-                                        <span className="f1-lt-pill is-purple">
-                                          {textVal}
-                                        </span>
-                                      ) : isPersonalBest ? (
-                                        <span className="f1-lt-pill is-green">
-                                          {textVal}
-                                        </span>
                                       ) : (
-                                        <span className="f1-lt-regular-text">
+                                        <span className={`f1-lt-pill ${pillClass}`}>
                                           {textVal}
                                         </span>
                                       )}
