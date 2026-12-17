@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTimezone } from "../../context/TimezoneContext";
@@ -6,48 +6,91 @@ import { F1Api } from "../../api/client";
 import { NAME } from "../../utils/helper";
 import CustomSeasonDropdown from "./CustomSeasonDropdown";
 
-const PRIMARY_TOP_LINKS = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/calendar", label: "Calendar" },
-  { to: "/weekend-hub", label: "Weekend Hub" },
-  { to: "/standings", label: "Standings" },
-  { to: "/drivers", label: "Drivers" },
-  { to: "/constructors", label: "Constructors" },
+const NAV_GROUPS = [
+  {
+    id: "racing",
+    label: "Racing",
+    items: [
+      { to: "/calendar", label: "Race Calendar", icon: "fa-regular fa-calendar-days" },
+      { to: "/weekend-hub", label: "Weekend Hub", icon: "fa-solid fa-flag-checkered" },
+      { to: "/standings", label: "Standings", icon: "fa-solid fa-trophy" },
+    ],
+  },
+  {
+    id: "grid",
+    label: "Grid & Archive",
+    items: [
+      { to: "/drivers", label: "Drivers", icon: "fa-solid fa-helmet-safety" },
+      { to: "/drivers-directory", label: "Drivers Directory", icon: "fa-solid fa-users" },
+      { to: "/constructors", label: "Constructors", icon: "fa-solid fa-car" },
+      { to: "/constructors-directory", label: "Constructors Directory", icon: "fa-solid fa-warehouse" },
+      { to: "/circuits", label: "Circuits Directory", icon: "fa-solid fa-road" },
+    ],
+  },
+  {
+    id: "analytics",
+    label: "Analytics",
+    items: [
+      { to: "/race-analytics", label: "Race Analytics", icon: "fa-solid fa-chart-line" },
+      { to: "/season-insights", label: "Season Insights", icon: "fa-solid fa-chart-column" },
+    ],
+  },
+  {
+    id: "legacy",
+    label: "Legacy",
+    items: [
+      { to: "/hall-of-fame", label: "Hall of Fame", icon: "fa-solid fa-crown" },
+      { to: "/records", label: "Records", icon: "fa-solid fa-medal" },
+    ],
+  },
 ];
 
-const DRAWER_LINKS = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/calendar", label: "Race Calendar" },
-  { to: "/standings", label: "Standings" },
-  { to: "/weekend-hub", label: "Weekend Hub" },
-  { to: "/race-analytics", label: "Race Analytics" },
-  { to: "/drivers", label: "Drivers" },
-  { to: "/drivers-directory", label: "Drivers Directory" },
-  { to: "/constructors", label: "Constructors" },
-  { to: "/constructors-directory", label: "Constructors Directory" },
-  { to: "/circuits", label: "Circuits Directory" },
-  { to: "/season-insights", label: "Season Insights" },
-  { to: "/hall-of-fame", label: "Hall of Fame" },
+const DRAWER_SECTIONS = [
+  {
+    id: "overview",
+    label: "Overview",
+    items: [{ to: "/dashboard", label: "Dashboard", icon: "fa-solid fa-gauge-high" }],
+  },
+  ...NAV_GROUPS,
 ];
+
+function isRouteActive(pathname, to) {
+  return pathname === to || pathname.startsWith(`${to}/`);
+}
 
 export default function Header() {
   const { timezone, setTimezone } = useTimezone();
   const [showSyncPopover, setShowSyncPopover] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState(null);
+  const navRef = useRef(null);
   const location = useLocation();
 
-  // Close drawer automatically on route change
+  // Close drawer & dropdowns automatically on route change
   useEffect(() => {
     setIsDrawerOpen(false);
+    setOpenDropdown(null);
   }, [location.pathname]);
 
-  // Close drawer on Escape key
+  // Close on Escape key or outside click
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === "Escape") setIsDrawerOpen(false);
+      if (e.key === "Escape") {
+        setIsDrawerOpen(false);
+        setOpenDropdown(null);
+      }
+    };
+    const onClickOutside = (e) => {
+      if (navRef.current && !navRef.current.contains(e.target)) {
+        setOpenDropdown(null);
+      }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
   }, []);
 
   // Fetch Last Database Sync Metadata
@@ -62,11 +105,11 @@ export default function Header() {
   const lastSyncStr =
     timezone === "WIB"
       ? syncMeta?.last_synced_at_wib ||
-      syncMeta?.last_synced_at_utc ||
-      "Up to date"
+        syncMeta?.last_synced_at_utc ||
+        "Up to date"
       : syncMeta?.last_synced_at_utc ||
-      syncMeta?.last_synced_at_wib ||
-      "Up to date";
+        syncMeta?.last_synced_at_wib ||
+        "Up to date";
 
   return (
     <>
@@ -84,19 +127,71 @@ export default function Header() {
             </div>
           </Link>
 
-          {/* Minimalist Horizontal Top Navigation Bar */}
-          <nav className="f1-top-nav" aria-label="Primary Navigation">
-            {PRIMARY_TOP_LINKS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `f1-top-nav-link ${isActive ? "active" : ""}`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+          {/* Horizontal Top Navigation Bar with Grouped Dropdowns */}
+          <nav className="f1-top-nav" ref={navRef} aria-label="Primary Navigation">
+            <NavLink
+              to="/dashboard"
+              className={({ isActive }) =>
+                `f1-top-nav-link ${isActive ? "active" : ""}`
+              }
+            >
+              Dashboard
+            </NavLink>
+
+            {NAV_GROUPS.map((group) => {
+              const isOpen = openDropdown === group.id;
+              const isGroupActive = group.items.some((item) =>
+                isRouteActive(location.pathname, item.to),
+              );
+              return (
+                <div
+                  key={group.id}
+                  className={`f1-nav-dropdown ${isOpen ? "open" : ""}`}
+                  onMouseEnter={() => setOpenDropdown(group.id)}
+                  onMouseLeave={() => setOpenDropdown(null)}
+                >
+                  <button
+                    type="button"
+                    className={`f1-top-nav-link f1-nav-dropdown-trigger ${
+                      isGroupActive ? "active" : ""
+                    }`}
+                    aria-expanded={isOpen}
+                    onClick={() =>
+                      setOpenDropdown((prev) => (prev === group.id ? null : group.id))
+                    }
+                  >
+                    <span>{group.label}</span>
+                    <i
+                      className={`fa-solid fa-chevron-down f1-nav-caret ${
+                        isOpen ? "rotated" : ""
+                      }`}
+                    ></i>
+                  </button>
+
+                  {isOpen && (
+                    <div className="f1-nav-dropdown-menu" role="menu">
+                      {group.items.map((item) => (
+                        <NavLink
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setOpenDropdown(null)}
+                          className={({ isActive }) =>
+                            `f1-nav-dropdown-item ${
+                              isActive || isRouteActive(location.pathname, item.to)
+                                ? "active"
+                                : ""
+                            }`
+                          }
+                        >
+                          <i className={item.icon}></i>
+                          <span>{item.label}</span>
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </nav>
         </div>
 
@@ -193,7 +288,7 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Right Slide-Over Navigation Drawer */}
+      {/* Right Slide-Over Navigation Drawer (Grouped) */}
       {isDrawerOpen && (
         <div
           className="f1-drawer-backdrop"
@@ -205,6 +300,7 @@ export default function Header() {
         aria-label="Full Navigation Menu"
       >
         <div className="f1-drawer-header">
+          <span className="f1-drawer-brand">Navigation</span>
           <button
             type="button"
             className="f1-drawer-close-btn"
@@ -216,17 +312,27 @@ export default function Header() {
         </div>
 
         <nav className="f1-drawer-links">
-          {DRAWER_LINKS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              onClick={() => setIsDrawerOpen(false)}
-              className={({ isActive }) =>
-                `f1-drawer-link-item ${isActive ? "active" : ""}`
-              }
-            >
-              <span>{item.label}</span>
-            </NavLink>
+          {DRAWER_SECTIONS.map((section) => (
+            <div key={section.id} className="f1-drawer-group">
+              <div className="f1-drawer-group-title">{section.label}</div>
+              {section.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => setIsDrawerOpen(false)}
+                  className={({ isActive }) =>
+                    `f1-drawer-link-item ${
+                      isActive || isRouteActive(location.pathname, item.to)
+                        ? "active"
+                        : ""
+                    }`
+                  }
+                >
+                  <i className={item.icon}></i>
+                  <span>{item.label}</span>
+                </NavLink>
+              ))}
+            </div>
           ))}
         </nav>
       </aside>

@@ -11,6 +11,7 @@
   "dependencies": {
     "@tanstack/react-query": "^5.105.3",
     "chart.js": "^4.6.1",
+    "pnpm": "^12.29.0",
     "react": "^19.3.1",
     "react-chartjs-2": "^5.3.1",
     "react-dom": "^19.3.1",

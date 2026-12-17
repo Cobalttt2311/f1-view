@@ -14,6 +14,8 @@ import ConstructorsPage from "./pages/Constructors/ConstructorsPage";
 import CircuitsPage from "./pages/Circuits/CircuitsPage";
 import AnalyticsPage from "./pages/Analytics/AnalyticsPage";
 import TelemetryPage from "./pages/Telemetry/TelemetryPage";
+import HallOfFamePage from "./pages/HallOfFame/HallOfFamePage";
+import ChampionDetailPage from "./pages/HallOfFame/ChampionDetailPage";
 
 class ViewErrorBoundary extends React.Component {
   constructor(props) {
@@ -95,10 +97,9 @@ export default function App() {
                 path="/season-insights"
                 element={<AnalyticsPage mode="season" />}
               />
-              <Route
-                path="/hall-of-fame"
-                element={<AnalyticsPage mode="hall-of-fame" />}
-              />
+              <Route path="/hall-of-fame" element={<HallOfFamePage />} />
+              <Route path="/hall-of-fame/:slug" element={<ChampionDetailPage />} />
+              <Route path="/records" element={<AnalyticsPage mode="records" />} />
               <Route
                 path="/analytics"
                 element={<Navigate to="/season-insights" replace />}
