@@ -46,8 +46,10 @@
   --f1-text-dim: #949cb2;
 
   /* Official Typography — Titillium Web Everywhere */
-  --font-primary: "Titillium Web", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: "Titillium Web", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-primary:
+    "Titillium Web", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading:
+    "Titillium Web", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: "Titillium Web", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: "Titillium Web", "JetBrains Mono", monospace;
 
@@ -135,7 +137,9 @@ a {
   opacity: 0;
   color: var(--f1-text-muted);
   transform: translateY(-1px);
-  transition: opacity 0.15s ease, color 0.15s ease;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
 }
 
 .wiki-link:hover .wiki-icon {
@@ -143,15 +147,22 @@ a {
   color: var(--f1-red);
 }
 
-
 /* ==========================================================================
    2. HEADER & PRECISION CONTROL CLUSTER ([● Synced] [2024 ▾] [WIB | UTC])
    ========================================================================== */
 .f1-header {
   height: 64px;
   background:
-    radial-gradient(520px circle at 8% 0%, rgba(225, 6, 0, 0.1), transparent 65%),
-    linear-gradient(180deg, rgba(16, 18, 26, 0.98) 0%, rgba(10, 11, 16, 0.96) 100%);
+    radial-gradient(
+      520px circle at 8% 0%,
+      rgba(225, 6, 0, 0.1),
+      transparent 65%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(16, 18, 26, 0.98) 0%,
+      rgba(10, 11, 16, 0.96) 100%
+    );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -203,6 +214,92 @@ a {
   box-shadow: 0 0 8px rgba(225, 6, 0, 0.55);
 }
 
+/* Navbar Dropdown Groups */
+.f1-nav-dropdown {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.f1-nav-dropdown-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.f1-nav-caret {
+  font-size: 9px;
+  opacity: 0.7;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.f1-nav-caret.rotated {
+  transform: rotate(180deg);
+  opacity: 1;
+}
+
+.f1-nav-dropdown-menu {
+  position: absolute;
+  top: calc(100% - 2px);
+  left: 0;
+  min-width: 220px;
+  padding: 6px;
+  background: #141722;
+  border: 1px solid var(--f1-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.f1-nav-dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  font-family: "Formula1", var(--font-primary);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: nowrap;
+  border-left: 2px solid transparent;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.f1-nav-dropdown-item i {
+  width: 15px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--f1-text-muted);
+}
+
+.f1-nav-dropdown-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+}
+
+.f1-nav-dropdown-item:hover i {
+  color: #ffffff;
+}
+
+.f1-nav-dropdown-item.active {
+  background: rgba(225, 6, 0, 0.12);
+  border-left-color: var(--f1-red);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.f1-nav-dropdown-item.active i {
+  color: var(--f1-red);
+}
+
 .f1-drawer-toggle-btn {
   display: inline-flex;
   align-items: center;
@@ -240,7 +337,11 @@ a {
   width: 300px;
   max-width: 85vw;
   background:
-    radial-gradient(360px circle at 100% 0%, rgba(225, 6, 0, 0.1), transparent 65%),
+    radial-gradient(
+      360px circle at 100% 0%,
+      rgba(225, 6, 0, 0.1),
+      transparent 65%
+    ),
     #0e1017;
   border-left: 1px solid var(--f1-border-strong);
   box-shadow: -12px 0 36px rgba(0, 0, 0, 0.6);
@@ -260,7 +361,7 @@ a {
   padding: 0 20px;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   border-bottom: 1px solid var(--f1-border);
 }
 
@@ -292,29 +393,63 @@ a {
 }
 
 .f1-drawer-links {
-  padding: 18px 20px;
+  padding: 14px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+}
+
+.f1-drawer-group {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  overflow-y: auto;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.f1-drawer-group:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.f1-drawer-group-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--f1-text-dim);
+  padding: 2px 12px 6px;
 }
 
 .f1-drawer-link-item {
   display: flex;
   align-items: center;
-  padding: 13px 14px;
+  gap: 11px;
+  padding: 10px 12px;
   border-radius: var(--radius-md);
   color: rgba(255, 255, 255, 0.8);
   text-decoration: none;
   font-family: "Formula1", var(--font-primary);
-  font-size: 15px;
+  font-size: 13.5px;
   font-weight: 400;
   transition: var(--transition);
   border-left: 2px solid transparent;
 }
 
+.f1-drawer-link-item i {
+  width: 16px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--f1-text-muted);
+}
+
 .f1-drawer-link-item:hover {
   background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+}
+
+.f1-drawer-link-item:hover i {
   color: #ffffff;
 }
 
@@ -323,6 +458,10 @@ a {
   border-left-color: var(--f1-red);
   color: #ffffff;
   font-weight: 700;
+}
+
+.f1-drawer-link-item.active i {
+  color: var(--f1-red);
 }
 
 @media (max-width: 1024px) {
@@ -373,7 +512,9 @@ a {
   width: auto;
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(225, 6, 0, 0.35));
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), filter 0.22s ease;
+  transition:
+    transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.22s ease;
 }
 
 .header-brand:hover .brand-logo-img {
@@ -507,7 +648,6 @@ a {
     transform: scale(1);
     opacity: 0.65;
   }
-
 
   100% {
     transform: scale(2.4);
@@ -800,7 +940,6 @@ a {
 }
 
 .sidebar-top-icon-btn:hover,
-
 .sidebar-close-mobile-btn:hover {
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.28);
@@ -884,7 +1023,9 @@ a {
   font-size: 15px;
   color: #8c92a8;
   flex-shrink: 0;
-  transition: color 0.2s ease, transform 0.2s ease;
+  transition:
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .flow-nav-row:hover {
@@ -924,7 +1065,9 @@ a {
 .flow-accordion-chevron {
   font-size: 11px;
   color: #7d8398;
-  transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+  transition:
+    transform 0.26s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.2s ease;
 }
 
 .flow-nav-row:hover .flow-accordion-chevron,
@@ -983,7 +1126,9 @@ a {
   font-size: 12.5px;
   color: #6d7389;
   flex-shrink: 0;
-  transition: color 0.18s ease, transform 0.18s ease;
+  transition:
+    color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .flow-sub-item:hover {
@@ -1160,7 +1305,6 @@ a {
   background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
-
 
 .f1-link-btn {
   display: inline-flex;
@@ -1705,21 +1849,22 @@ table .team-logo-circle {
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: var(--radius-xl);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease;
 }
 
 .f1-halftone-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.24) 1px,
-      transparent 1px);
+  background-image: radial-gradient(rgba(0, 0, 0, 0.24) 1px, transparent 1px);
   background-size: 5px 5px;
   pointer-events: none;
   z-index: 1;
 }
 
-.f1-halftone-card>* {
+.f1-halftone-card > * {
   position: relative;
   z-index: 2;
 }
@@ -2857,7 +3002,11 @@ table .team-logo-circle {
   position: absolute;
   inset: auto 0 0 0;
   padding: 16px 20px;
-  background: linear-gradient(180deg, transparent 0%, rgba(7, 7, 10, 0.92) 100%);
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(7, 7, 10, 0.92) 100%
+  );
 }
 
 .cal-svg-fallback {
@@ -3021,7 +3170,6 @@ table .team-logo-circle {
   object-fit: contain;
 }
 
-
 /* ==========================================================================
    11. DRIVERS DIRECTORY — 2-COLUMN EDITORIAL CARDS (Reference 3)
    ========================================================================== */
@@ -3030,7 +3178,6 @@ table .team-logo-circle {
   grid-template-columns: repeat(2, 1fr);
   gap: 18px;
 }
-
 
 .f1-driver-editorial-card {
   min-height: 215px;
@@ -3044,7 +3191,6 @@ table .team-logo-circle {
   transform: translateY(-3px);
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
 }
-
 
 .driver-card-info {
   display: flex;
@@ -3061,14 +3207,12 @@ table .team-logo-circle {
   line-height: 1.1;
 }
 
-
 .driver-card-last-name {
   font-size: 26px;
   font-weight: 700;
   color: #ffffff;
   line-height: 1.1;
 }
-
 
 .driver-card-team {
   display: block;
@@ -3077,7 +3221,6 @@ table .team-logo-circle {
   color: rgba(255, 255, 255, 0.85);
   margin-top: 3px;
 }
-
 
 .driver-card-number-outlined {
   font-family: var(--font-heading);
@@ -3090,13 +3233,11 @@ table .team-logo-circle {
   margin: 10px 0;
 }
 
-
 .driver-card-footer {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-
 
 .driver-card-pts-tag {
   font-size: 11.5px;
@@ -3107,12 +3248,10 @@ table .team-logo-circle {
   color: #ffffff;
 }
 
-
 .driver-card-portrait {
   position: relative;
   width: 190px;
 }
-
 
 .driver-card-cutout-img {
   position: absolute;
@@ -3124,7 +3263,6 @@ table .team-logo-circle {
   pointer-events: none;
   filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.45));
 }
-
 
 .driver-card-fallback-art {
   position: absolute;
@@ -4056,7 +4194,6 @@ table .team-logo-circle {
   overflow: hidden;
 }
 
-
 .modal-header {
   padding: 16px 22px;
   border-bottom: 1px solid var(--f1-border);
@@ -4246,7 +4383,11 @@ table .team-logo-circle {
 .f1-circuit-modal-map-stage {
   height: 152px;
   border-radius: 14px;
-  background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.02)
+  );
   border: 1px solid var(--f1-border);
   display: flex;
   align-items: center;
@@ -4476,7 +4617,6 @@ table .team-logo-circle {
   }
 }
 
-
 .f1-loading-state,
 .f1-empty-state {
   padding: 48px 24px;
@@ -4559,7 +4699,12 @@ table .team-logo-circle {
   justify-content: space-between;
   gap: 16px;
   padding: 10px 16px;
-  background: linear-gradient(90deg, rgba(225, 6, 0, 0.14) 0%, rgba(16, 18, 26, 0.95) 45%, rgba(16, 18, 26, 0.95) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(225, 6, 0, 0.14) 0%,
+    rgba(16, 18, 26, 0.95) 45%,
+    rgba(16, 18, 26, 0.95) 100%
+  );
   border: 1px solid var(--f1-border-strong);
   border-left: 3px solid var(--f1-red);
   border-radius: var(--radius-md);
@@ -5252,7 +5397,9 @@ table .team-logo-circle {
   font-weight: 700;
   letter-spacing: 0.04em;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .aws-play-btn:hover:not(:disabled) {
@@ -5483,13 +5630,21 @@ table .team-logo-circle {
   align-items: center;
   gap: 10px;
   padding: 10px 12px 10px 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
 }
 
 .aws-driver-banner.is-right {
   grid-template-columns: 48px 1fr 56px;
   padding: 10px 0 10px 12px;
-  background: linear-gradient(270deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.025) 100%);
+  background: linear-gradient(
+    270deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(255, 255, 255, 0.025) 100%
+  );
 }
 
 .aws-pos-box {
@@ -6361,7 +6516,9 @@ table .team-logo-circle {
   height: 100%;
   border-radius: 2px;
   background: rgba(255, 255, 255, 0.85);
-  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .aws-sector-time {
@@ -6529,225 +6686,778 @@ table .team-logo-circle {
   color: #ffffff;
 }
 
-/* World Champions Hall of Fame Grid & Modal */
+/* ==========================================================================
+   HALL OF FAME (list + champion detail page)
+   ========================================================================== */
+.hof-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 12px;
+}
+.hof-summary-item {
+  background: #11131a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hof-summary-item strong {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 22px;
+  color: #ffb800;
+  font-variant-numeric: tabular-nums;
+}
+.hof-summary-item span {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--f1-text-muted);
+}
+
+.hof-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.hof-search {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
 .hof-champions-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 16px;
-}
-
-@media (max-width: 1100px) {
-  .hof-champions-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .hof-champions-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 .hof-champion-card {
   background: #0a0b10;
   border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 10px;
-  padding: 10px 10px 14px;
+  border-radius: 12px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
-
 .hof-champion-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  transform: translateY(-3px);
+  border-color: rgba(255, 184, 0, 0.55);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
 }
-
 .hof-card-img-wrap {
   position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  background: #0b0c10;
-  border-radius: 6px;
+  aspect-ratio: 4 / 4.4;
+  background: #090a0f;
   overflow: hidden;
 }
-
 .hof-card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   transition: transform 0.35s ease;
 }
-
 .hof-champion-card:hover .hof-card-img {
-  transform: scale(1.04);
+  transform: scale(1.05);
 }
-
 .hof-card-img-fallback {
   width: 100%;
   height: 100%;
+  min-height: 160px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
-  color: rgba(255, 255, 255, 0.2);
+  font-size: 40px;
+  color: rgba(255, 184, 0, 0.5);
 }
-
 .hof-titles-badge {
   position: absolute;
   top: 10px;
   right: 10px;
-  padding: 4px 9px;
-  border-radius: 6px;
-  background: rgba(225, 6, 0, 0.92);
-  color: #ffffff;
+  background: rgba(10, 11, 16, 0.85);
+  border: 1px solid rgba(255, 184, 0, 0.6);
+  color: #ffb800;
   font-family: "Formula1", var(--font-heading);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
 }
-
 .hof-card-body {
-  padding: 0 4px;
+  padding: 12px 14px 14px;
   display: flex;
   flex-direction: column;
+  gap: 8px;
 }
-
-.hof-card-header {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
 .hof-card-name {
   margin: 0;
   display: flex;
   align-items: center;
   gap: 8px;
   font-family: "Formula1", var(--font-heading);
-  font-size: 16px;
-  font-weight: 700;
+  font-size: 14px;
   color: #ffffff;
+  line-height: 1.25;
 }
-
+.hof-card-stats {
+  display: flex;
+  gap: 14px;
+  font-size: 11.5px;
+  color: var(--f1-text-muted);
+}
+.hof-card-stats b {
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
 .hof-years-pill {
-  display: inline-block;
   align-self: flex-start;
   font-size: 11px;
   font-weight: 700;
-  color: #facc15;
-  background: rgba(250, 204, 21, 0.12);
-  border: 1px solid rgba(250, 204, 21, 0.25);
+  color: #ffb800;
+  background: rgba(255, 184, 0, 0.1);
+  border: 1px solid rgba(255, 184, 0, 0.3);
   border-radius: 999px;
   padding: 2px 9px;
 }
 
-.hof-card-bio {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.72);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.hof-card-footer {
-  margin-top: auto;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.07);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 11.5px;
-}
-
-.hof-card-stats {
-  color: rgba(255, 255, 255, 0.55);
-  font-weight: 600;
-}
-
-.hof-read-more {
-  color: #e10600;
-  font-weight: 700;
-}
-
-.hof-modal-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 2000;
-  background: rgba(0, 0, 0, 0.78);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-}
-
-.hof-modal-card {
-  width: 100%;
-  max-width: 680px;
-  max-height: 90dvh;
-  overflow: hidden;
+/* ---------- Detail page ---------- */
+.hof-detail {
   display: flex;
   flex-direction: column;
-  background: #10121a;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  gap: 16px;
+}
+.hof-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--f1-text-muted);
+  flex-wrap: wrap;
+}
+.hof-back-link {
+  color: var(--f1-text-muted);
+  text-decoration: none;
+  font-weight: 700;
+}
+.hof-back-link:hover {
+  color: #ffffff;
+}
+
+.hof-hero {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 24px;
+  background: linear-gradient(135deg, #171925 0%, #0d0e14 100%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  padding: 18px;
+  overflow: hidden;
 }
-
-.hof-modal-hero {
+.hof-hero-photo {
   position: relative;
-  flex-shrink: 0;
-  width: 100%;
-  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
   background: #090a0f;
+  aspect-ratio: 4 / 4.6;
 }
-
-.hof-modal-hero img {
+.hof-hero-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
 }
-
-.hof-modal-close {
+.hof-hero-badge {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(10, 11, 16, 0.8);
-  color: #ffffff;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  left: 10px;
+  bottom: 10px;
+  background: rgba(10, 11, 16, 0.88);
+  border: 1px solid rgba(255, 184, 0, 0.6);
+  color: #ffb800;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
 }
-
-.hof-modal-content {
-  padding: 20px 22px 24px;
+.hof-hero-info {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+}
+.hof-hero-name {
+  margin: 0;
+  font-family: "Formula1", var(--font-heading);
+  font-size: clamp(24px, 4vw, 40px);
+  line-height: 1.1;
+  color: #ffffff;
+}
+.hof-hero-tags,
+.hof-hero-years,
+.hof-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hof-tag {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #e2e6f0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  padding: 3px 9px;
+}
+.hof-year-chip {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffb800;
+  background: rgba(255, 184, 0, 0.1);
+  border: 1px solid rgba(255, 184, 0, 0.35);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-variant-numeric: tabular-nums;
+}
+.hof-hero-teams {
+  margin: 0;
+  font-size: 13px;
+  color: var(--f1-text-muted);
+}
+.hof-hero-links a {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--f1-cyan);
+  text-decoration: none;
+}
+.hof-hero-links a:hover {
+  color: #ffffff;
 }
 
-.hof-modal-bio {
+.hof-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.hof-kpi-card {
+  background: #11131a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hof-kpi-card.is-gold {
+  border-color: rgba(255, 184, 0, 0.45);
+  background: linear-gradient(135deg, rgba(255, 184, 0, 0.1), #11131a);
+}
+.hof-kpi-value {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 26px;
+  font-weight: 700;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.hof-kpi-card.is-gold .hof-kpi-value {
+  color: #ffb800;
+}
+.hof-kpi-label {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--f1-text-muted);
+}
+
+.hof-notice {
+  font-size: 12.5px;
+  color: var(--f1-text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.hof-grid-main {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+.hof-span-main {
+  grid-column: span 8;
+}
+.hof-span-side {
+  grid-column: span 4;
+}
+.hof-span-full {
+  grid-column: span 12;
+}
+.hof-panel {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.hof-panel-body {
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.hof-chart-wrap {
+  position: relative;
+  height: 340px;
+  width: 100%;
+}
+.hof-chart-note {
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: var(--f1-text-dim);
+}
+
+.hof-conversion-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+.hof-donuts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 12px;
+  align-items: center;
+}
+.hof-donut {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.hof-donut-canvas {
+  position: relative;
+  width: 96px;
+  height: 96px;
+}
+.hof-conversion-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hof-conv-stat {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 8px;
+  padding: 8px 6px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hof-conv-stat strong {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 14px;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.hof-conv-stat span {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--f1-text-muted);
+}
+.hof-donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 15px;
+  color: #ffffff;
+  pointer-events: none;
+}
+.hof-donut-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #e2e6f0;
+}
+.hof-donut-sub {
+  font-size: 11px;
+  color: var(--f1-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hof-timeline-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.hof-timeline-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.hof-tl-stat {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.hof-tl-stat.is-gold {
+  border-color: rgba(255, 184, 0, 0.4);
+  background: rgba(255, 184, 0, 0.07);
+}
+.hof-tl-stat strong {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 14px;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+.hof-tl-stat.is-gold strong {
+  color: #ffb800;
+}
+.hof-tl-stat span {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--f1-text-muted);
+}
+
+.hof-timeline-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 8px;
+}
+.hof-tl-card {
+  background: #141722;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-top: 3px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 8px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.hof-tl-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+.hof-tl-card.is-title {
+  background: linear-gradient(180deg, rgba(255, 184, 0, 0.16) 0%, #141722 100%);
+  border-color: rgba(255, 184, 0, 0.45);
+}
+.hof-tl-card.is-podium {
+  border-color: rgba(0, 210, 190, 0.35);
+}
+.hof-tl-card.is-inactive {
+  background: transparent;
+  border-style: dashed;
+  opacity: 0.45;
+}
+.hof-tl-year {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--f1-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.hof-tl-pos {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.hof-tl-card.is-title .hof-tl-pos {
+  color: #ffb800;
+}
+.hof-tl-card.is-podium .hof-tl-pos {
+  color: #00d2be;
+}
+.hof-tl-pts {
+  font-size: 10px;
+  color: var(--f1-text-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hof-timeline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+  color: var(--f1-text-muted);
+}
+.hof-timeline-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.hof-tl-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.hof-tl-dot.is-gold {
+  background: #ffb800;
+}
+.hof-tl-dot.is-podium {
+  background: #00d2be;
+}
+.hof-tl-dot.is-bar {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--f1-red);
+}
+@media (max-width: 767px) {
+  .hof-timeline-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hof-timeline-grid {
+    grid-template-columns: repeat(auto-fill, minmax(66px, 1fr));
+  }
+}
+
+.hof-rank-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.hof-rank-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #11131a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+  padding: 9px 12px;
+}
+.hof-rank-item.is-top {
+  border-color: rgba(255, 184, 0, 0.4);
+}
+.hof-rank-pos {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--f1-text-muted);
+  min-width: 38px;
+}
+.hof-rank-item.is-top .hof-rank-pos {
+  color: #ffb800;
+}
+.hof-rank-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.hof-rank-text strong {
+  font-size: 12.5px;
+  color: #ffffff;
+}
+.hof-rank-text span {
+  font-size: 11.5px;
+  color: var(--f1-text-muted);
+}
+
+.hof-team-journey {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.hof-team-chip {
+  background: #11131a;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-left: 4px solid var(--f1-red);
+  border-radius: 8px;
+  padding: 8px 14px 8px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hof-team-logo-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 4px;
+  overflow: hidden;
+}
+.hof-team-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.hof-team-monogram {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.hof-team-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.hof-team-chip strong {
+  font-size: 13px;
+  color: #ffffff;
+}
+.hof-team-chip span {
+  font-size: 11.5px;
+  color: var(--f1-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hof-bio-text {
   margin: 0;
   font-size: 14px;
-  line-height: 1.7;
+  line-height: 1.75;
   color: rgba(255, 255, 255, 0.86);
   white-space: pre-line;
+}
+.hof-bio-text.is-clamped {
+  display: -webkit-box;
+  line-clamp: 8;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.hof-bio-toggle {
+  margin-top: 10px;
+}
+
+.hof-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hof-pager-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #11131a;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #ffffff;
+  font-weight: 700;
+  min-width: 0;
+  transition: border-color 0.2s ease;
+}
+.hof-pager-btn:hover {
+  border-color: #ffb800;
+}
+.hof-pager-btn small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--f1-text-muted);
+}
+.hof-pager-btn.is-next {
+  text-align: right;
+  margin-left: auto;
+}
+
+@media (max-width: 1199px) {
+  .hof-span-main,
+  .hof-span-side {
+    grid-column: span 12;
+  }
+  .hof-donuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 991px) {
+  .hof-kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hof-summary-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hof-hero {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 18px;
+  }
+}
+
+@media (max-width: 767px) {
+  .hof-hero {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .hof-hero-photo {
+    aspect-ratio: 16 / 11;
+  }
+  .hof-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hof-chart-wrap {
+    height: 260px;
+  }
+  .hof-champions-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 12px;
+  }
+  .hof-summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hof-kpi-value {
+    font-size: 22px;
+  }
+  .hof-donuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .hof-pager {
+    flex-direction: column;
+  }
+  .hof-pager-btn,
+  .hof-pager-btn.is-next {
+    width: 100%;
+    margin-left: 0;
+  }
+  .hof-card-name {
+    font-size: 12.5px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -6827,7 +7537,6 @@ table .team-logo-circle {
 }
 
 @media (max-width: 1024px) {
-
   .f1-drivers-editorial-grid,
   .f1-constructors-editorial-grid,
   .standings-podium-grid,
@@ -7539,7 +8248,9 @@ table .team-logo-circle {
   font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  transition: background 0.12s ease, color 0.12s ease;
+  transition:
+    background 0.12s ease,
+    color 0.12s ease;
 }
 
 .f1-pm-cell:hover {
