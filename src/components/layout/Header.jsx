@@ -5,6 +5,7 @@ import { useTimezone } from "../../context/TimezoneContext";
 import { F1Api } from "../../api/client";
 import { NAME } from "../../utils/helper";
 import CustomSeasonDropdown from "./CustomSeasonDropdown";
+import CommandSearchModal from "../common/CommandSearchModal";
 
 const NAV_GROUPS = [
   {
@@ -62,6 +63,7 @@ export default function Header() {
   const { timezone, setTimezone } = useTimezone();
   const [showSyncPopover, setShowSyncPopover] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const navRef = useRef(null);
   const location = useLocation();
@@ -72,9 +74,16 @@ export default function Header() {
     setOpenDropdown(null);
   }, [location.pathname]);
 
-  // Close on Escape key or outside click
+  // Close on Escape key or outside click, and toggle Command Search on Ctrl+K / Cmd+K
   useEffect(() => {
     const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsSearchOpen((prev) => !prev);
+        setIsDrawerOpen(false);
+        setOpenDropdown(null);
+        return;
+      }
       if (e.key === "Escape") {
         setIsDrawerOpen(false);
         setOpenDropdown(null);
@@ -197,6 +206,20 @@ export default function Header() {
 
         {/* Right: Precision Control Cluster + Slide-Over Drawer Toggle */}
         <div className="header-controls">
+          {/* 0. Global Command Search Trigger (Ctrl+K) */}
+          <button
+            id="global-search-trigger-btn"
+            type="button"
+            className="header-ctrl-pill f1-cmd-trigger"
+            onClick={() => setIsSearchOpen(true)}
+            title="Quick Search (Ctrl+K)"
+            aria-label="Quick Search"
+          >
+            <i className="fa-solid fa-magnifying-glass"></i>
+            <span className="f1-cmd-trigger-text">Search</span>
+            <kbd className="f1-cmd-trigger-kbd">Ctrl K</kbd>
+          </button>
+
           {/* 1. Sync Status Pill */}
           <div
             className={`header-ctrl-pill sync-pill ${showSyncPopover ? "active" : ""}`}
@@ -336,6 +359,11 @@ export default function Header() {
           ))}
         </nav>
       </aside>
+
+      <CommandSearchModal
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+      />
     </>
   );
 }
