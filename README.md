@@ -1,10 +1,10 @@
 # Tifosi - Telemetry & Information for Formula One Statistics & Insights
 
 <p align="center">
-  <img src="public/assets/logo.png" alt="Tifosi F1 Logo" width="150" style="max-width: 100%; height: auto;"/>
+  <img src="public/assets/common/logo.png" alt="Tifosi F1 Logo" width="150" style="max-width: 100%; height: auto;"/>
 </p>
 
-**Tifosi** is Formula 1 web application and telemetry dashboard. It provides comprehensive race analytics, live session schedules, historical championship archives (1950 – present), and interactive lap progression charts powered by an asynchronous RESTful API.
+**Tifosi** is a modern Formula 1 web application and telemetry dashboard built with **React**, **Vite**, and **Chart.js**. It provides comprehensive race analytics, live session schedules, historical championship archives (1950 – present), interactive telemetry charts, and a dedicated World Champions Hall of Fame powered by an asynchronous RESTful API.
 
 🌐 **Live Web Dashboard**: [Tifosi - Telemetry & Information for Formula One Statistics & Insights](https://f1-view-nine.vercel.app/dashboard)
 
@@ -14,62 +14,53 @@
 
 This web application is the frontend client in the complete **Formula 1 End-to-End Analytics Platform**:
 
-| Component                                   | Repository / Live Link                                                                | Description                                                                |
-| :------------------------------------------ | :------------------------------------------------------------------------------------ | :------------------------------------------------------------------------- |
-| **🏎️ Frontend Web App (This Repo)**         | [`f1-view`](https://github.com/Cobalttt2311/f1-view) • [Live Dashboard](https://f1-view-nine.vercel.app/dashboard) | Interactive motorsport dashboard built with React & Chart.js               |
-| **⚡ Backend REST API**                       | [**`f1-api`**](https://github.com/Cobalttt2311/f1-api)                                 | High-performance FastAPI service connected to PostgreSQL                   |
-| **🔄 Data Pipeline (ETL)**                    | [**`f1-race-data`**](https://github.com/Cobalttt2311/f1-race-data)                     | Automated Kaggle-to-PostgreSQL data ingestion and synchronization pipeline |
+| Component | Repository / Live Link | Description |
+| :--- | :--- | :--- |
+| **🏎️ Frontend Web App (This Repo)** | [`f1-view`](https://github.com/Cobalttt2311/f1-view) • [Live Dashboard](https://f1-view-nine.vercel.app/dashboard) | Interactive motorsport dashboard built with React, Vite & Chart.js |
+| **⚡ Backend REST API** | [**`f1-api`**](https://github.com/Cobalttt2311/f1-api) | High-performance FastAPI service connected to PostgreSQL |
+| **🔄 Data Pipeline (ETL)** | [**`f1-race-data`**](https://github.com/Cobalttt2311/f1-race-data) | Automated Kaggle-to-PostgreSQL data ingestion and synchronization pipeline |
 
 ---
 
 ## 🌟 Key Features
 
-* **🏎️ Season Dashboard & Telemetry Overview**:
-  * Real-time championship standings preview (Top 5 Drivers & Teams).
-  * Upcoming Grand Prix widget with session countdown and live round indicators.
+* **🏎️ Season Dashboard (`/dashboard`)**:
+  * Top 5 Drivers & Constructors Championship standings preview with team color badges.
+  * Upcoming / Live Grand Prix widget with flip countdown, circuit track map, and session schedule.
   * Season race calendar matrix with dynamic sorting.
-* **📅 Race Calendar & Schedules**:
-  * Complete Grand Prix timetable for all seasons (1950 – 2026+).
-  * Dedicated session breakdowns for Main Race, Qualifying, FP1, FP2, FP3, and Sprint events.
-* **🌐 Dual Timezone Switcher**:
-  * Seamless one-click global timezone conversion between **WIB (UTC+7)** and **UTC** across all schedule views.
-* **🏆 Championship Standings**:
-  * Comprehensive Driver and Constructor standings with points, ranks, wins, and team affiliations.
-* **🏁 Grand Prix Weekend Hub**:
-  * Detailed Grand Prix telemetry tabs:
-    * **Race Results**: Final classifications, gaps, fastest lap indicators, and points.
-    * **Official Starting Grid**: Grid positions, penalties, and pit-lane starts.
-    * **Qualifying Breakdown**: Q1, Q2, and Q3 session lap times.
-    * **Sprint Race Results**: Sprint classifications and points scored.
-    * **Pit Stop Telemetry**: Lap numbers, stop counts, durations, and millisecond precision.
-* **📈 Interactive Lap-by-Lap Progression Chart**:
-  * Dynamic track position line graph (P1 – P22) visualizing overtakes, pit window strategies, and leader changes powered by Chart.js.
-  * Multi-driver filter dropdown with select/clear controls.
-* **📚 Motorsport Database & Directory**:
-  * **Drivers Directory**: Searchable driver database with career stats, permanent numbers, nationalities, and modal profile popups.
-  * **Constructors Directory**: Complete archive of all historical and current Formula 1 teams.
-  * **Circuits & Winners**: Track locations, altitudes, and historical Grand Prix winners per circuit.
-* **🧠 Advanced Strategy & Performance Analytics**:
-  * **Seasonal Intelligence**: Greatest comebacks & movers, pit stop efficiency, teammate head-to-head qualifying battles, driver rolling form (5-race moving average), and cumulative season points progression.
-  * **All-Time Historical Intelligence**: Pole-to-Win conversion rate, high DNF circuits, miracle wins from deep grid (P10+), most laps led, fastest speed traps recorded, constructor 1-2 finishes, youngest winners, and circuit masters.
-* **🎨 Motorsport Dark Design System**:
-  * Custom carbon-fiber and dark slate motorsport UI with official team color accents, responsive sidebar navigation, and mobile-ready layouts.
+* **🏁 Racing (`/calendar`, `/weekend-hub`, `/standings`)**:
+  * **Race Calendar**: Complete Grand Prix timetable for all seasons (1950 – 2026+) with split-view track details and session times.
+  * **Weekend Hub**: Detailed Grand Prix telemetry tabs — **Race Results**, **Official Starting Grid**, **Qualifying (Q1–Q3)**, **Sprint Race Results**, and **Pit Stop Telemetry**.
+  * **Championship Standings**: Driver (WDC) and Constructor (WCC) standings with automatic mathematical champion clinch detection.
+* **👥 Grid & Archive (`/drivers`, `/drivers-directory`, `/constructors`, `/constructors-directory`, `/circuits`)**:
+  * **Drivers & Constructors**: Current season grid cards plus searchable all-time historical directories with driver career profile modals.
+  * **Circuits Directory**: Track locations, altitudes, circuit maps, and historical Grand Prix winners per circuit.
+* **📈 Analytics (`/race-analytics`, `/season-insights`)**:
+  * **Race Analytics**: Interactive lap-by-lap progression charts, laptime records tower, tyre stints, sector comparisons, and practice/sprint qualifying telemetry.
+  * **Season Insights**: Teammate Head-to-Head qualifying battles, cumulative points trajectory, 5-race rolling driver form, pit stop efficiency, and biggest movers.
+* **🏆 Legacy (`/hall-of-fame`, `/hall-of-fame/:slug`, `/records`)**:
+  * **Hall of Fame**: Searchable, era-filterable, and sortable gallery of all F1 World Drivers' Champions. Clicking any champion opens a full dedicated detail page with KPI stats, **Career Trajectory Chart**, **Conversion Rate Donuts**, **Career Timeline**, **All-Time Rankings**, **Teams Journey** (with team logos), and **Biography**.
+  * **Records**: All-time historical milestones including All-Time Winners, Circuit Masters, Youngest Winners, Fastest Speed Traps, Pole-to-Win Conversion Rate, Most Laps Led, Deep Grid Wins, High DNF Circuits, and Constructor 1–2 Finishes.
+* **🌐 Global Controls & Navigation**:
+  * **Dual Timezone Switcher**: One-click conversion between **WIB (UTC+7)** and **UTC**.
+  * **Global Season Selector**: Custom scrollable season dropdown (1950 – 2026+).
+  * **Database Sync Indicator**: Live sync status pill with WIB/UTC timestamp popover.
+  * **Grouped Navigation**: Top navbar dropdowns and slide-over navigation drawer organized into *Overview*, *Racing*, *Grid & Archive*, *Analytics*, and *Legacy*.
 
 ---
 
 ## 🛠️ Technology Stack
 
-* **Structure & Markup**: HTML5 (Semantic HTML)
-* **Styling & UI**: Pure Vanilla CSS3 (Custom design system, CSS Grid/Flexbox, responsive breakpoints)
-* **Logic & Networking**: Vanilla JavaScript (ES6+ `async/await`, Fetch API, Modular Architecture)
-* **Data Visualization**: [Chart.js (v4.4.1)](https://www.chartjs.org/)
+* **Framework & Build Tool**: [React 19](https://react.dev/) + [Vite 8](https://vite.dev/)
+* **Routing**: [React Router DOM v7](https://reactrouter.com/)
+* **Data Fetching & Caching**: [TanStack React Query v5](https://tanstack.com/query)
+* **Data Visualization**: [Chart.js v4](https://www.chartjs.org/) + `react-chartjs-2`
+* **Styling**: Custom Motorsport Dark CSS3 Design System (`src/styles.css`) with responsive breakpoints
 * **Icons & Fonts**: [Font Awesome 6](https://fontawesome.com/), Google Fonts (*Titillium Web*, *Barlow Condensed*, *Inter*, *JetBrains Mono*)
 
 ---
 
 ## ⚙️ Installation & Running the Project
-
-Because **Tifosi** is built with lightweight Vanilla JavaScript and CSS, no complex build tools or `npm install` steps are required.
 
 ### 1. Clone the Repository
 
@@ -78,68 +69,35 @@ git clone https://github.com/Cobalttt2311/f1-view.git
 cd f1-view
 ```
 
-### 2. Configure Backend API Endpoint
-
-Open [`js/config.js`](file:///d:/Eksplorasi/f1-view/js/config.js) and set your target backend URL:
-
-```javascript
-const CONFIG = {
-    // Live Cloud API (Default):
-    BACKEND_URL: 'https://f1-api-neon.vercel.app',
-
-    // Or use Local Backend:
-    // BACKEND_URL: 'http://127.0.0.1:8000',
-
-    API_PREFIX: '/api/v1',
-
-    get API_BASE() {
-        const cleanBase = this.BACKEND_URL.replace(/\/+$/, '');
-        const cleanPrefix = this.API_PREFIX.startsWith('/') ? this.API_PREFIX : `/${this.API_PREFIX}`;
-        return `${cleanBase}${cleanPrefix}`;
-    }
-};
-
-if (typeof window !== 'undefined') {
-    window.CONFIG = CONFIG;
-}
-```
-
-> 💡 **Note**: By default, it connects directly to the deployed cloud backend API at `https://f1-api-neon.vercel.app`. If you are running `f1-api` locally on your computer, switch `BACKEND_URL` to `'http://127.0.0.1:8000'`.
-
----
-
-### 3. Run the Web Application
-
-You can launch the project using any of the methods below:
-
-#### Option A: Using VS Code Live Server (Recommended)
-
-1. Open the `f1-view` folder in **Visual Studio Code**.
-2. Install the **Live Server** extension (if not already installed).
-3. Right-click on `index.html` and select **"Open with Live Server"**.
-
-#### Option B: Using Python Local Server
+### 2. Install Dependencies
 
 ```bash
-# Python 3
-python -m http.server 5500
+npm install
 ```
 
-Open your browser and navigate to:
+### 3. Configure Backend API Endpoint (Optional)
 
-```text
-http://127.0.0.1:5500
+By default, the app connects to `https://f1-api-neon.vercel.app/api/v1` (configured in `src/api/client.js`).
+To point to a local `f1-api` instance, create a `.env` file in the project root:
+
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
 ```
 
-#### Option C: Using Node.js `serve` / `http-server`
+### 4. Run Development Server
 
 ```bash
-npx serve .
+npm run dev
 ```
 
-#### Option D: Direct Browser Open
+The app will open at `http://localhost:3000`.
 
-Simply double-click `index.html` to open it directly in Google Chrome, Mozilla Firefox, Microsoft Edge, or Safari.
+### 5. Build for Production
+
+```bash
+npm run build
+npm run preview
+```
 
 ---
 
@@ -147,15 +105,40 @@ Simply double-click `index.html` to open it directly in Google Chrome, Mozilla F
 
 ```text
 f1-view/
-├── css/
-│   └── styles.css          # Core motorsport design system & responsive stylesheet
-├── js/
-│   ├── config.js           # Centralized backend URL & API configuration
-│   ├── api.js              # RESTful API client & fetch methods
-│   └── app.js              # UI controller, state management, table sorting & Chart.js logic
-├── assets/                 # Static branding assets & icons
-├── index.html              # Single-page application entrypoint
-└── README.md               # Project documentation
+├── public/
+│   └── assets/                  # Static branding, driver headshots, team logos, car liveries & track maps
+├── src/
+│   ├── api/
+│   │   └── client.js            # RESTful API client & response normalizers
+│   ├── components/
+│   │   ├── charts/              # Chart.js components (DriverForm, PointsProgression, LaptimeRecords)
+│   │   ├── common/              # Reusable UI (F1Select, DriverBadge, TeamBadge, Modal, Skeleton, etc.)
+│   │   └── layout/              # Header, grouped navbar dropdowns, drawer & CustomSeasonDropdown
+│   ├── context/
+│   │   ├── SeasonContext.jsx    # Global selected season state
+│   │   └── TimezoneContext.jsx  # Global WIB / UTC timezone state
+│   ├── pages/
+│   │   ├── Analytics/           # Season Insights & Historical Records
+│   │   ├── Calendar/            # Race Calendar & Circuit Split View
+│   │   ├── Circuits/            # Circuits Directory & Past Winners modal
+│   │   ├── Constructors/        # Constructors Grid & Archive
+│   │   ├── Dashboard/           # Main Season Dashboard
+│   │   ├── Drivers/             # Drivers Grid & Archive + Profile modal
+│   │   ├── HallOfFame/          # World Champions Hall of Fame & ChampionDetailPage
+│   │   ├── LapChart/            # Lap-by-Lap Progression Chart
+│   │   ├── Practices/           # Free Practice Schedules
+│   │   ├── Sprints/             # Sprint Weekends
+│   │   ├── Standings/           # WDC & WCC Standings
+│   │   ├── Telemetry/           # Race Analytics & Telemetry
+│   │   └── WeekendHub/          # Grand Prix Weekend Hub
+│   ├── utils/                   # Team colors, flags, asset resolvers, formatters & table sort hook
+│   ├── App.jsx                  # Route definitions & ErrorBoundary
+│   ├── main.jsx                 # React & QueryClient entrypoint
+│   └── styles.css               # Motorsport dark design system & responsive styles
+├── index.html                   # SPA entrypoint
+├── package.json                 # Dependencies & Vite scripts
+├── vite.config.js               # Vite configuration
+└── README.md                    # Project documentation
 ```
 
 ---
@@ -189,7 +172,7 @@ f1-view/
                     ▼
 ┌────────────────────────────────────────┐
 │       f1-view (Tifosi Dashboard)       │
-│  - Interactive Telemetry & Lap Charts  │
+│  - React + Vite + Chart.js             │
 │  - Dual Timezone (WIB ↔ UTC)           │
 └────────────────────────────────────────┘
 ```

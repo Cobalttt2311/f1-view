@@ -48,21 +48,30 @@ export default function TitleTimeline({ start, end, titleYears = [], rows = [] }
           const pts = r?.points;
           const team = r?.team;
           const isTitle = titleSet.has(y);
-          const isPodiumFinish = !isTitle && pos && pos <= 3;
           const isInactive = hasSeasonRows && !r;
-          const accent = isTitle
-            ? "#ffb800"
+
+          const posClass =
+            isTitle || pos === 1
+              ? "is-p1"
+              : pos === 2
+                ? "is-p2"
+                : pos === 3
+                  ? "is-p3"
+                  : "";
+
+          const topBarColor = isInactive
+            ? "rgba(255,255,255,0.08)"
             : team
               ? getTeamColor(team)
-              : "rgba(255,255,255,0.16)";
+              : isTitle
+                ? "#ffb800"
+                : "rgba(255,255,255,0.16)";
 
           return (
             <div
               key={y}
-              className={`hof-tl-card ${isTitle ? "is-title" : ""} ${
-                isPodiumFinish ? "is-podium" : ""
-              } ${isInactive ? "is-inactive" : ""}`}
-              style={{ borderTopColor: isInactive ? "rgba(255,255,255,0.08)" : accent }}
+              className={`hof-tl-card ${posClass} ${isInactive ? "is-inactive" : ""}`}
+              style={{ borderTopColor: topBarColor }}
               title={
                 [
                   y,
@@ -76,9 +85,14 @@ export default function TitleTimeline({ start, end, titleYears = [], rows = [] }
             >
               <span className="hof-tl-year">{y}</span>
               <span className="hof-tl-pos">
-                {isTitle ? (
+                {isTitle || pos === 1 ? (
                   <>
-                    <i className="fa-solid fa-crown"></i> P1
+                    <img
+                      src="/assets/common/wdc-trophy.png"
+                      alt="WDC"
+                      className="hof-tl-trophy"
+                    />
+                    P1
                   </>
                 ) : pos ? (
                   `P${pos}`
@@ -96,10 +110,13 @@ export default function TitleTimeline({ start, end, titleYears = [], rows = [] }
 
       <div className="hof-timeline-legend">
         <span>
-          <i className="hof-tl-dot is-gold"></i> World Champion
+          <i className="hof-tl-dot is-gold"></i> P1 (Gold)
         </span>
         <span>
-          <i className="hof-tl-dot is-podium"></i> Top-3 Championship Finish
+          <i className="hof-tl-dot is-silver"></i> P2 (Silver)
+        </span>
+        <span>
+          <i className="hof-tl-dot is-bronze"></i> P3 (Bronze)
         </span>
         <span>
           <i className="hof-tl-dot is-bar"></i> Top bar = Constructor color

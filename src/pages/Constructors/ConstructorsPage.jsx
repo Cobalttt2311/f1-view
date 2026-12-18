@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useSeason } from "../../context/SeasonContext";
 import { F1Api, toArray } from "../../api/client";
@@ -97,7 +98,16 @@ function ConstructorLiveryCard({ teamItem, teamDrivers = [], season }) {
 
 export default function ConstructorsPage({ mode = "grid" }) {
   const { season } = useSeason();
-  const [search, setSearch] = useState("");
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(() => searchParams.get("q") || "");
+
+  useEffect(() => {
+    const q = searchParams.get("q");
+    if (q !== null) {
+      setSearch(q);
+      setPage(1);
+    }
+  }, [searchParams]);
   const [page, setPage] = useState(1);
   const itemsPerPage = 15;
 
