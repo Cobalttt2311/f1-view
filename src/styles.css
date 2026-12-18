@@ -7592,8 +7592,22 @@ table .team-logo-circle {
   .f1-header {
     position: sticky;
     top: 0;
-    padding: 0 14px;
-    gap: 10px;
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .header-left {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+  }
+
+  .brand-logo-text {
+    font-size: 16px;
+  }
+
+  .brand-slash-divider {
+    display: none;
   }
 
   .f1-app-container {
@@ -7609,13 +7623,28 @@ table .team-logo-circle {
 
   .brand-subtitle,
   .brand-tag-pill,
+  .sync-pill,
   .sync-pill-prefix,
   .season-pill-label {
     display: none;
   }
 
   .header-controls {
-    gap: 6px;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .f1-cmd-trigger {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .f1-drawer-toggle-btn {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
   }
 
   .f1-sidebar {
@@ -8679,8 +8708,10 @@ table .team-logo-circle {
 .f1-intro-overlay {
   position: fixed;
   inset: 0;
+  width: 100vw;
+  height: 100dvh;
   z-index: 9999;
-  background: #05060a;
+  background: radial-gradient(circle at center, #11131d 0%, #05060a 75%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8846,15 +8877,20 @@ table .team-logo-circle {
   transform: translateY(-1px);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 768px), (orientation: portrait) {
+  .f1-intro-video {
+    object-fit: contain;
+    max-height: 100%;
+    max-width: 100%;
+  }
   .f1-intro-hud-top {
-    top: 16px;
+    top: calc(16px + env(safe-area-inset-top, 0px));
     left: 16px;
   }
   .f1-intro-hud-bottom {
     left: 16px;
     right: 16px;
-    bottom: 18px;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     gap: 10px;
   }
 }
