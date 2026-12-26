@@ -255,13 +255,11 @@ a {
   top: 0;
   right: 0;
   bottom: 0;
-  width: 300px;
+  width: 290px;
   max-width: 85vw;
-  background:
-    radial-gradient(360px circle at 100% 0%, rgba(225, 6, 0, 0.1), transparent 65%),
-    #0e1017;
+  background: #111318;
   border-left: 1px solid var(--f1-border-strong);
-  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.6);
+  box-shadow: -16px 0 42px rgba(0, 0, 0, 0.65);
   z-index: 950;
   transform: translateX(100%);
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -6645,6 +6643,7 @@ table .team-logo-circle {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   transition: transform 0.35s ease;
 }
 
@@ -6951,6 +6950,7 @@ table .team-logo-circle {
   .brand-subtitle,
   .brand-tag-pill,
   .sync-pill-prefix,
+  .sync-pill-sep,
   .season-pill-label {
     display: none;
   }
@@ -8365,54 +8365,223 @@ table .team-logo-circle {
   background: var(--f1-surface-900);
 }
 
-/* Responsive Modal Stack */
+/* Responsive Modal & Mobile Editorial Unification */
 @media (max-width: 780px) {
+  .modal-overlay {
+    padding: 12px;
+  }
+
+  .modal-container {
+    max-height: 92dvh;
+    border-radius: 8px;
+  }
+
   .paddock-driver-sheet {
     grid-template-columns: 1fr;
+    min-height: 0;
   }
 
   .paddock-driver-stage {
-    min-height: 230px;
+    min-height: 215px;
+    padding: 16px 18px 20px;
     border-right: none;
     border-bottom: 1px solid var(--f1-border);
   }
 
+  .paddock-stage-top {
+    padding-right: 42px;
+  }
+
+  .paddock-stage-ghost-num {
+    font-size: 74px;
+    top: 42px;
+  }
+
   .paddock-stage-portrait {
-    max-height: 205px;
+    max-height: 192px;
   }
 
   .paddock-driver-body {
-    padding: 22px 20px 24px;
+    padding: 20px 18px 24px;
+    gap: 18px;
   }
 
-  .paddock-meta-strip,
+  .paddock-driver-header {
+    padding-right: 0;
+    padding-bottom: 14px;
+  }
+
+  .paddock-driver-name {
+    font-size: 21px;
+  }
+
+  .paddock-meta-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+
+  .paddock-season-strip {
+    padding: 12px 14px;
+  }
+
+  .paddock-season-big {
+    font-size: 20px;
+  }
+
   .paddock-career-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+
+  .paddock-stat-num {
+    font-size: 19px;
+  }
+
+  .paddock-hof-sheet {
+    max-height: 92dvh;
+  }
+
+  .paddock-hof-hero {
+    max-height: 230px;
   }
 
   .paddock-hof-body {
-    padding: 14px 20px 26px;
+    padding: 14px 18px 24px;
+  }
+
+  .paddock-hof-name {
+    font-size: 22px;
+  }
+
+  .paddock-hof-bio {
+    font-size: 13.5px;
+    line-height: 1.75;
+  }
+
+  .paddock-circuit-hero {
+    min-height: 220px;
   }
 
   .paddock-circuit-hero-inner {
     grid-template-columns: 1fr;
-    padding: 44px 20px 20px;
+    padding: 46px 18px 18px;
     gap: 14px;
   }
 
   .paddock-circuit-hero-map {
-    height: 112px;
+    height: 110px;
   }
 
   .paddock-circuit-body {
-    padding: 4px 20px 24px;
+    padding: 6px 18px 22px;
+    gap: 16px;
+  }
+
+  .paddock-circuit-title {
+    font-size: 20px;
   }
 
   .paddock-circuit-specs {
     grid-template-columns: 1fr 1fr;
+    gap: 12px 14px;
   }
 
   .paddock-circuit-specs .is-wide {
     grid-column: 1 / -1;
+  }
+
+  /* Unified Mobile Cards, Charts & Pagination */
+  .f1-driver-editorial-card {
+    padding: 18px;
+    min-height: 178px;
+    border-radius: var(--radius-lg);
+  }
+
+  .driver-card-info {
+    max-width: calc(100% - 122px);
+  }
+
+  .driver-card-number-outlined {
+    font-size: 28px;
+    margin: 6px 0;
+  }
+
+  .leader-spotlight-card,
+  .podium-feature-card,
+  .f1-constructor-livery-card,
+  .f1-circuit-featured-card,
+  .hof-champion-card,
+  .f1-minimal-panel {
+    border-radius: var(--radius-lg);
+  }
+
+  .leader-spotlight-card {
+    padding: 18px;
+    min-height: 175px;
+  }
+
+  .leader-cutout-img {
+    height: 150px;
+  }
+
+  .chart-with-side-legend {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .chart-canvas-inner {
+    min-width: 560px;
+    height: 320px;
+  }
+
+  .chart-side-legend-rail {
+    width: 100%;
+    max-height: 180px;
+    padding-left: 0;
+    padding-top: 12px;
+    border-left: none;
+    border-top: 1px solid var(--f1-border);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .f1-pagination-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modal-overlay {
+    padding: 8px;
+  }
+
+  .driver-card-info {
+    max-width: calc(100% - 104px);
+  }
+
+  .driver-card-first-name {
+    font-size: 14px;
+  }
+
+  .driver-card-last-name {
+    font-size: 20px;
+  }
+
+  .paddock-season-strip {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .paddock-season-cell.is-right {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .chart-side-legend-rail {
+    grid-template-columns: 1fr;
   }
 }
