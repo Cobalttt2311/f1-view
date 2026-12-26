@@ -21,41 +21,41 @@
 }
 
 :root {
-  /* Core Surfaces (Pitch Carbon Architecture) */
-  --f1-black: #07070a;
-  --f1-surface-900: #0c0d12;
-  --f1-surface-800: #11131a;
-  --f1-surface-700: #171923;
-  --f1-surface-600: #212432;
-  --f1-border: rgba(255, 255, 255, 0.07);
-  --f1-border-strong: rgba(255, 255, 255, 0.13);
+  /* Core Surfaces (Matte Obsidian Architecture) */
+  --f1-black: #090a0d;
+  --f1-surface-900: #111318;
+  --f1-surface-800: #161920;
+  --f1-surface-700: #1d212b;
+  --f1-surface-600: #252a37;
+  --f1-border: rgba(255, 255, 255, 0.065);
+  --f1-border-strong: rgba(255, 255, 255, 0.11);
 
-  /* Brand & Telemetry Accents */
+  /* Brand & Telemetry Accents (Restrained & Semantic) */
   --f1-red: #e10600;
-  --f1-red-hover: #ff1e18;
-  --f1-red-subtle: rgba(225, 6, 0, 0.14);
+  --f1-red-hover: #f21c16;
+  --f1-red-subtle: rgba(225, 6, 0, 0.12);
   --f1-cyan: #00d2be;
   --f1-green: #10b981;
   --f1-purple: #b15bfa;
-  --f1-gold: #ffb800;
+  --f1-gold: #f5b942;
 
   /* Typography Color Hierarchy */
-  --f1-text-main: #ffffff;
-  --f1-text-secondary: #e2e6f0;
-  --f1-text-muted: #b8bfd1;
-  --f1-text-dim: #949cb2;
+  --f1-text-main: #f5f7fa;
+  --f1-text-secondary: #c7cdd9;
+  --f1-text-muted: #8b93a5;
+  --f1-text-dim: #636b7e;
 
-  /* Official Typography — Titillium Web Everywhere */
-  --font-primary: "Titillium Web", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-heading: "Titillium Web", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-body: "Titillium Web", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: "Titillium Web", "JetBrains Mono", monospace;
+  /* Editorial UI Typography — Inter + Formula1 Display Moments */
+  --font-primary: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", "Inter", monospace;
 
   /* Radii & Motion */
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 14px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
   --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -97,68 +97,86 @@ a {
   text-decoration: none;
 }
 
-/* Custom Sleek Scrollbars */
+/* Custom Sleek Scrollbars (Unified across app & modals) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
 ::-webkit-scrollbar {
   width: 5px;
   height: 5px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--f1-black);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232634;
+  background: rgba(255, 255, 255, 0.18);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--f1-red);
+  background: rgba(255, 255, 255, 0.32);
 }
 
-/* WikiLink Minimalist Styling */
+/* WikiLink Refined Editorial Styling */
 .wiki-link {
   color: inherit;
   text-decoration: none;
   display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transition: color 0.15s ease;
+  align-items: baseline;
+  gap: 4px;
+  transition: color 0.16s ease;
+}
+
+.wiki-link-text {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  transition: background-size 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .wiki-link:hover {
   color: #ffffff;
 }
 
-.wiki-link .wiki-icon {
-  font-size: 9px;
-  opacity: 0;
-  color: var(--f1-text-muted);
-  transform: translateY(-1px);
-  transition: opacity 0.15s ease, color 0.15s ease;
+.wiki-link:hover .wiki-link-text {
+  background-size: 100% 1px;
 }
 
-.wiki-link:hover .wiki-icon {
+.wiki-link .wiki-arrow {
+  font-size: 10.5px;
+  line-height: 1;
+  opacity: 0;
+  color: var(--f1-text-muted);
+  transform: translate(-2px, 1px);
+  transition: opacity 0.16s ease, transform 0.18s ease, color 0.16s ease;
+}
+
+.wiki-link:hover .wiki-arrow {
   opacity: 0.85;
-  color: var(--f1-red);
+  color: var(--f1-text-secondary);
+  transform: translate(1px, -1px);
 }
 
 
 /* ==========================================================================
-   2. HEADER & PRECISION CONTROL CLUSTER ([● Synced] [2024 ▾] [WIB | UTC])
+   2. HEADER & PRECISION CONTROL CLUSTER
    ========================================================================== */
 .f1-header {
-  height: 64px;
-  background:
-    radial-gradient(520px circle at 8% 0%, rgba(225, 6, 0, 0.1), transparent 65%),
-    linear-gradient(180deg, rgba(16, 18, 26, 0.98) 0%, rgba(10, 11, 16, 0.96) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  height: 62px;
+  background: rgba(10, 11, 15, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--f1-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 24px;
+  padding: 0 28px;
   position: relative;
   z-index: 200;
 }
@@ -166,16 +184,16 @@ a {
 .f1-top-nav {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
   margin-left: 32px;
 }
 
 .f1-top-nav-link {
   position: relative;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--f1-text-muted);
   text-decoration: none;
   font-family: "Formula1", var(--font-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 400;
   letter-spacing: 0.01em;
   padding: 20px 2px;
@@ -199,8 +217,8 @@ a {
   right: 0;
   bottom: 0;
   height: 2px;
+  border-radius: 2px 2px 0 0;
   background: var(--f1-red);
-  box-shadow: 0 0 8px rgba(225, 6, 0, 0.55);
 }
 
 .f1-drawer-toggle-btn {
@@ -1065,26 +1083,27 @@ a {
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  padding-bottom: 14px;
+  padding-bottom: 18px;
   border-bottom: 1px solid var(--f1-border);
 }
 
 .page-overline {
   display: block;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--f1-text-muted);
+  font-family: var(--font-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--f1-text-dim);
   text-transform: uppercase;
-  margin-bottom: 2px;
+  margin-bottom: 6px;
 }
 
 .page-main-title {
-  font-family: var(--font-heading);
+  font-family: "Formula1", var(--font-heading);
   font-size: 26px;
   font-weight: 700;
   color: #ffffff;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   line-height: 1.15;
 }
 
@@ -1095,27 +1114,27 @@ a {
   flex-wrap: wrap;
 }
 
-/* Minimalist Pills (No flashy icons) */
+/* Refined Quiet Pills */
 .f1-minimal-pill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 9px;
-  border-radius: 4px;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background: rgba(255, 255, 255, 0.06);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--font-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  background: rgba(255, 255, 255, 0.05);
   color: var(--f1-text-secondary);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--f1-border);
   line-height: 1.3;
   white-space: nowrap;
 }
 
 .f1-minimal-pill.pill-accent {
-  background: var(--f1-red);
-  color: #ffffff;
-  border-color: var(--f1-red);
+  background: rgba(225, 6, 0, 0.16);
+  color: #ff6b66;
+  border-color: rgba(225, 6, 0, 0.35);
 }
 
 .hero-meta-tags .f1-minimal-pill {
@@ -1192,21 +1211,33 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--f1-border);
   color: var(--f1-text-secondary);
+  font-family: var(--font-primary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: var(--transition);
 }
 
+.f1-row-action-btn i {
+  font-size: 10px;
+  opacity: 0.65;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
 .f1-row-action-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.09);
   color: #ffffff;
-  border-color: var(--f1-border-strong);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.f1-row-action-btn:hover i {
+  opacity: 1;
+  transform: translateX(2px);
 }
 
 /* Segmented Tabs */
@@ -1454,7 +1485,7 @@ table .team-logo-circle {
 }
 
 /* ==========================================================================
-   6. MINIMALIST BORDERLESS TABLES (References 1 & 2)
+   6. EDITORIAL LEADERBOARD TABLES
    ========================================================================== */
 .f1-minimal-panel {
   background: var(--f1-surface-900);
@@ -1464,20 +1495,20 @@ table .team-logo-circle {
 }
 
 .panel-header-bar {
-  padding: 16px 22px;
+  padding: 18px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   border-bottom: 1px solid var(--f1-border);
 }
 
 .panel-title {
-  font-family: "Formula1", var(--font-heading);
+  font-family: var(--font-heading);
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: #ffffff;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.015em;
 }
 
 .panel-title-group {
@@ -1490,10 +1521,10 @@ table .team-logo-circle {
   font-size: 13px;
   color: var(--f1-text-muted);
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 
-/* Formula1 Display Font for Page Headers, Hero Titles & Card Titles */
+/* Formula1 Display Font strictly reserved for editorial headlines & showcase cards */
 .page-main-title,
 .hero-gp-title,
 .cal-detail-title,
@@ -1507,9 +1538,9 @@ table .team-logo-circle {
 }
 
 .panel-subtitle {
-  font-size: 12px;
-  color: var(--f1-text-muted);
-  margin-top: 1px;
+  font-size: 12.5px;
+  color: var(--f1-text-dim);
+  margin-top: 2px;
 }
 
 .table-responsive {
@@ -1524,13 +1555,13 @@ table .team-logo-circle {
 }
 
 .f1-minimal-table thead th {
-  padding: 13px 20px;
-  font-family: "Formula1", var(--font-heading);
-  font-size: 11px;
-  font-weight: 700;
+  padding: 13px 22px;
+  font-family: var(--font-primary);
+  font-size: 10.5px;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--f1-text-muted);
+  color: var(--f1-text-dim);
   border-bottom: 1px solid var(--f1-border);
   white-space: nowrap;
   user-select: none;
@@ -1544,12 +1575,12 @@ table .team-logo-circle {
 .f1-minimal-table thead th.sortable:hover,
 .f1-minimal-table thead th.sort-asc,
 .f1-minimal-table thead th.sort-desc {
-  color: #ffffff;
+  color: var(--f1-text-main);
 }
 
 .f1-minimal-table tbody tr {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
-  transition: background-color 0.14s ease;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+  transition: background-color 0.15s ease;
 }
 
 .f1-minimal-table tbody tr:last-child {
@@ -1557,7 +1588,7 @@ table .team-logo-circle {
 }
 
 .f1-minimal-table tbody tr:hover {
-  background-color: rgba(255, 255, 255, 0.03);
+  background-color: rgba(255, 255, 255, 0.026);
 }
 
 .f1-minimal-table tbody tr.clickable-row {
@@ -1573,20 +1604,26 @@ table .team-logo-circle {
 }
 
 .f1-minimal-table tbody tr.row-highlight-next {
-  background: rgba(225, 6, 0, 0.06);
+  background: rgba(225, 6, 0, 0.05);
 }
 
 .f1-minimal-table tbody tr.row-highlight-live {
-  background: rgba(225, 6, 0, 0.12);
+  background: rgba(225, 6, 0, 0.1);
 }
 
 .f1-minimal-table tbody td {
-  padding: 13px 20px;
+  padding: 14px 22px;
   font-family: var(--font-primary);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 400;
   color: var(--f1-text-secondary);
   vertical-align: middle;
+}
+
+.cell-flag-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .f1-minimal-table tbody td.cell-pos,
@@ -1598,7 +1635,7 @@ table .team-logo-circle {
 .f1-minimal-table tbody td .team-name-label,
 .f1-minimal-table tbody td .nation-code-text {
   font-family: var(--font-primary);
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .cell-pos,
@@ -1707,23 +1744,26 @@ table .team-logo-circle {
 }
 
 /* ==========================================================================
-   7. HALFTONE DOT-MATRIX OVERLAY FOR TEAM GRADIENT CARDS (References 3 & 4)
+   7. CLEAN EDITORIAL TONAL SURFACE OVERLAY FOR TEAM CARDS
    ========================================================================== */
 .f1-halftone-card {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius-xl);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.24s ease, border-color 0.24s ease;
 }
 
 .f1-halftone-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.24) 1px,
-      transparent 1px);
-  background-size: 5px 5px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.08) 0%,
+    rgba(0, 0, 0, 0) 42%,
+    rgba(0, 0, 0, 0.32) 100%
+  );
   pointer-events: none;
   z-index: 1;
 }
@@ -4052,22 +4092,33 @@ table .team-logo-circle {
   z-index: 1000;
 }
 
+@keyframes paddockModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
 .modal-container {
   width: 100%;
-  max-width: 720px;
+  max-width: 760px;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
-  background: #0d0e14;
-  border: 1px solid var(--f1-border-strong);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+  background: #13161d;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 32px 84px rgba(0, 0, 0, 0.78);
   overflow: hidden;
+  animation: paddockModalIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-
 .modal-header {
-  padding: 16px 22px;
+  padding: 18px 24px;
   border-bottom: 1px solid var(--f1-border);
   display: flex;
   align-items: center;
@@ -4075,31 +4126,36 @@ table .team-logo-circle {
 }
 
 .modal-header h3 {
-  font-size: 17px;
-  font-weight: 700;
+  font-size: 16px;
+  font-weight: 600;
   color: #ffffff;
+  letter-spacing: -0.01em;
 }
 
 .modal-close {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  background: var(--f1-surface-800);
-  border: 1px solid var(--f1-border);
-  color: var(--f1-text-muted);
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(15, 17, 23, 0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--f1-text-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: var(--transition);
 }
 
 .modal-close:hover {
   color: #ffffff;
-  border-color: var(--f1-red);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .modal-body {
-  padding: 20px 24px;
+  padding: 22px 26px;
   overflow-y: auto;
 }
 
@@ -6558,30 +6614,30 @@ table .team-logo-circle {
 }
 
 .hof-champion-card {
-  background: #0a0b10;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 10px;
-  padding: 10px 10px 14px;
+  background: var(--f1-surface-900);
+  border: 1px solid var(--f1-border);
+  border-radius: var(--radius-lg);
+  padding: 10px 10px 16px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 12px;
   cursor: pointer;
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, background-color 0.22s ease;
 }
 
 .hof-champion-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  background: var(--f1-surface-800);
+  border-color: var(--f1-border-strong);
 }
 
 .hof-card-img-wrap {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #0b0c10;
-  border-radius: 6px;
+  background: #0c0d11;
+  border-radius: var(--radius-md);
   overflow: hidden;
 }
 
@@ -7702,4 +7758,661 @@ table .team-logo-circle {
   font-size: 9.5px;
   font-weight: 800;
   line-height: 1;
+}
+
+/* ==========================================================================
+   PADDOCK EDITORIAL UNIFIED MODAL SYSTEM (DRIVER, HALL OF FAME, CIRCUIT)
+   ========================================================================== */
+.modal-overlay {
+  background: rgba(5, 6, 9, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.modal-container.modal-sheet-driver {
+  max-width: 880px;
+}
+
+.modal-container.modal-sheet-hof {
+  max-width: 780px;
+}
+
+.modal-container.modal-sheet-circuit {
+  max-width: 840px;
+}
+
+.modal-sheet-driver .modal-body,
+.modal-sheet-hof .modal-body,
+.modal-sheet-circuit .modal-body {
+  padding: 0;
+}
+
+.modal-sheet-driver .modal-close-floating,
+.modal-sheet-hof .modal-close-floating,
+.modal-sheet-circuit .modal-close-floating {
+  top: 16px;
+  right: 16px;
+  z-index: 30;
+}
+
+/* Shared Editorial Modal Typography */
+.paddock-driver-eyebrow,
+.paddock-hof-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-primary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--f1-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.paddock-eyebrow-logo {
+  height: 16px;
+  width: auto;
+  max-width: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.paddock-eyebrow-sep {
+  opacity: 0.35;
+}
+
+.paddock-eyebrow-num {
+  color: var(--f1-text-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.paddock-section-kicker {
+  display: block;
+  font-family: var(--font-primary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--f1-text-dim);
+  margin-bottom: 12px;
+}
+
+/* 1. Driver Editorial Dossier Sheet */
+.paddock-driver-sheet {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr);
+  min-height: 490px;
+}
+
+.paddock-driver-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+  overflow: hidden;
+  border-right: 1px solid var(--f1-border);
+}
+
+.paddock-stage-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.paddock-stage-logo {
+  height: 24px;
+  width: auto;
+  max-width: 72px;
+  object-fit: contain;
+  opacity: 0.92;
+}
+
+.paddock-stage-ghost-num {
+  position: absolute;
+  top: 48px;
+  left: 16px;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 96px;
+  font-weight: 900;
+  line-height: 0.9;
+  color: rgba(255, 255, 255, 0.07);
+  letter-spacing: -0.04em;
+  user-select: none;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.paddock-stage-portrait {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  object-position: bottom center;
+  margin-top: auto;
+  margin-bottom: -20px;
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.55));
+}
+
+.paddock-driver-body {
+  padding: 28px 32px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+.paddock-driver-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 36px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--f1-border);
+}
+
+.paddock-driver-name {
+  margin: 0;
+  font-family: "Formula1", var(--font-heading);
+  font-size: clamp(22px, 2.5vw, 28px);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.paddock-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 6px 0 0;
+}
+
+.paddock-meta-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.paddock-meta-pair dt {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--f1-text-dim);
+}
+
+.paddock-meta-pair dd {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--f1-text-main);
+  font-variant-numeric: tabular-nums;
+}
+
+.paddock-season-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--f1-border);
+  border-left: 3px solid var(--sheet-accent, var(--f1-red));
+}
+
+.paddock-season-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.paddock-season-cell.is-right {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.paddock-season-kicker {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--f1-text-muted);
+}
+
+.paddock-season-big {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  font-family: "Formula1", var(--font-heading);
+  font-size: 24px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.paddock-season-big small {
+  font-family: var(--font-primary);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--f1-text-dim);
+}
+
+.paddock-career-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.paddock-stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+.paddock-stat-lbl {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--f1-text-muted);
+}
+
+.paddock-stat-num {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.paddock-teams-block {
+  padding-top: 16px;
+  border-top: 1px solid var(--f1-border);
+}
+
+.paddock-teams-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
+
+.paddock-team-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--f1-text-main);
+}
+
+.paddock-team-entry-bar {
+  width: 3px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.paddock-team-entry-logo {
+  height: 15px;
+  width: auto;
+  max-width: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.modal-sheet-hof .modal-body {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* 2. Hall of Fame Editorial Monograph Sheet */
+.paddock-hof-sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 88vh;
+  min-height: 0;
+  position: relative;
+}
+
+.paddock-hof-progress-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  z-index: 25;
+}
+
+.paddock-hof-progress-fill {
+  height: 100%;
+  background: var(--f1-red);
+  transition: width 0.1s linear;
+}
+
+.paddock-hof-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.paddock-hof-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.paddock-hof-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.paddock-hof-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 3px;
+}
+
+.paddock-hof-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 310px;
+  background: #0c0e13;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.paddock-hof-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.paddock-hof-hero-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(19, 22, 29, 0.06) 0%,
+    rgba(19, 22, 29, 0.32) 60%,
+    #13161d 100%
+  );
+  pointer-events: none;
+}
+
+.paddock-hof-body {
+  padding: 14px 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.paddock-hof-nation {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--f1-text-secondary);
+}
+
+.paddock-hof-name {
+  margin: 0 0 6px;
+  font-family: "Formula1", var(--font-heading);
+  font-size: clamp(22px, 2.8vw, 30px);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+
+.paddock-hof-bio {
+  margin: 0;
+  width: 100%;
+  font-family: var(--font-primary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.82;
+  color: var(--f1-text-secondary);
+  text-align: justify;
+  text-justify: inter-word;
+  white-space: pre-line;
+}
+
+.paddock-hof-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 24px;
+  background: #0f1218;
+  border-top: 1px solid var(--f1-border);
+  flex-shrink: 0;
+}
+
+.paddock-hof-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: var(--f1-text-secondary);
+  font-family: var(--font-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  max-width: 40%;
+}
+
+.paddock-hof-nav-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.paddock-hof-nav-btn i {
+  font-size: 11px;
+  opacity: 0.7;
+  flex-shrink: 0;
+}
+
+.paddock-hof-nav-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--f1-border);
+  color: #ffffff;
+}
+
+.paddock-hof-nav-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.paddock-hof-counter {
+  font-family: var(--font-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--f1-text-dim);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+
+/* 3. Circuit Editorial Dossier Sheet */
+.paddock-circuit-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
+.paddock-circuit-hero {
+  position: relative;
+  min-height: 256px;
+  background-color: #0e1017;
+  background-size: cover;
+  background-position: center 42%;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.paddock-circuit-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(13, 15, 21, 0.86) 0%, rgba(13, 15, 21, 0.52) 55%, rgba(13, 15, 21, 0.72) 100%),
+    linear-gradient(180deg, rgba(19, 22, 29, 0.14) 0%, rgba(19, 22, 29, 0.42) 58%, #13161d 100%);
+  pointer-events: none;
+}
+
+.paddock-circuit-hero-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding: 44px 32px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 24px;
+  align-items: end;
+}
+
+.paddock-circuit-hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.paddock-circuit-hero-map {
+  height: 146px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+}
+
+.paddock-circuit-hero-map .f1-circuit-modal-svg {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.65));
+}
+
+.paddock-circuit-body {
+  padding: 4px 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.paddock-circuit-title {
+  margin: 2px 0 0;
+  font-family: "Formula1", var(--font-heading);
+  font-size: clamp(21px, 2.5vw, 27px);
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.18;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+}
+
+.paddock-circuit-length-badge {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.paddock-circuit-length-badge strong {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--f1-text-secondary);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.paddock-circuit-length-badge span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--f1-text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.paddock-circuit-specs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 2fr;
+  gap: 16px;
+  margin: 0;
+  padding: 6px 0 18px;
+  border-bottom: 1px solid var(--f1-border);
+}
+
+.paddock-record-holder {
+  font-weight: 400;
+  color: var(--f1-text-muted);
+}
+
+.paddock-circuit-winners-wrap .table-responsive {
+  border: 1px solid var(--f1-border);
+  border-radius: var(--radius-md);
+  background: var(--f1-surface-900);
+}
+
+/* Responsive Modal Stack */
+@media (max-width: 780px) {
+  .paddock-driver-sheet {
+    grid-template-columns: 1fr;
+  }
+
+  .paddock-driver-stage {
+    min-height: 230px;
+    border-right: none;
+    border-bottom: 1px solid var(--f1-border);
+  }
+
+  .paddock-stage-portrait {
+    max-height: 205px;
+  }
+
+  .paddock-driver-body {
+    padding: 22px 20px 24px;
+  }
+
+  .paddock-meta-strip,
+  .paddock-career-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .paddock-hof-body {
+    padding: 14px 20px 26px;
+  }
+
+  .paddock-circuit-hero-inner {
+    grid-template-columns: 1fr;
+    padding: 44px 20px 20px;
+    gap: 14px;
+  }
+
+  .paddock-circuit-hero-map {
+    height: 112px;
+  }
+
+  .paddock-circuit-body {
+    padding: 4px 20px 24px;
+  }
+
+  .paddock-circuit-specs {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .paddock-circuit-specs .is-wide {
+    grid-column: 1 / -1;
+  }
 }

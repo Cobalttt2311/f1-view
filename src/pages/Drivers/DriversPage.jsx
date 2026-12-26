@@ -121,6 +121,17 @@ function formatOrdinal(n) {
   return `${num}${suffix}`;
 }
 
+function formatBirthDate(dateStr) {
+  if (!dateStr || dateStr === "-") return "-";
+  const parsed = new Date(dateStr);
+  if (Number.isNaN(parsed.getTime())) return String(dateStr);
+  return parsed.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export default function DriversPage({ mode = "grid" }) {
   const { season } = useSeason();
   const [search, setSearch] = useState("");
@@ -385,7 +396,7 @@ export default function DriversPage({ mode = "grid" }) {
                     }
                     onClick={() => requestSort("permanent_number")}
                   >
-                    DRIVER NUMBER <span className="sort-icon"></span>
+                    No. <span className="sort-icon"></span>
                   </th>
                   <th
                     className={
@@ -393,7 +404,7 @@ export default function DriversPage({ mode = "grid" }) {
                     }
                     onClick={() => requestSort("full_name")}
                   >
-                    DRIVER <span className="sort-icon"></span>
+                    Driver <span className="sort-icon"></span>
                   </th>
                   <th
                     className={
@@ -401,9 +412,9 @@ export default function DriversPage({ mode = "grid" }) {
                     }
                     onClick={() => requestSort("nationality")}
                   >
-                    NATIONALITY <span className="sort-icon"></span>
+                    Nationality <span className="sort-icon"></span>
                   </th>
-                  <th className="text-right">CAREER PROFILE</th>
+                  <th className="text-right">Profile</th>
                 </tr>
               </thead>
               <tbody>
@@ -416,8 +427,8 @@ export default function DriversPage({ mode = "grid" }) {
                       className="clickable-row"
                       onClick={() => handleOpenDriverProfile(d)}
                     >
-                      <td className="cell-tabular">
-                        {formatDriverNumber(d.permanent_number) || "-"}
+                      <td className="cell-tabular cell-muted">
+                        {formatDriverNumber(d.permanent_number) || "—"}
                       </td>
                       <td>
                         <DriverBadge
@@ -428,8 +439,10 @@ export default function DriversPage({ mode = "grid" }) {
                         />
                       </td>
                       <td>
-                        <CountryFlag name={d.nationality} size={18} />
-                        <span>{d.nationality || "-"}</span>
+                        <span className="cell-flag-inline">
+                          <CountryFlag name={d.nationality} size={17} />
+                          <span>{d.nationality || "—"}</span>
+                        </span>
                       </td>
                       <td className="text-right">
                         <button
@@ -440,7 +453,7 @@ export default function DriversPage({ mode = "grid" }) {
                             handleOpenDriverProfile(d);
                           }}
                         >
-                          <span>Career Stats</span>
+                          <span>Dossier</span>
                           <i className="fa-solid fa-arrow-right"></i>
                         </button>
                       </td>
@@ -466,11 +479,12 @@ export default function DriversPage({ mode = "grid" }) {
         </div>
       )}
 
-      {/* Driver Profile Modal */}
+      {/* Driver Profile Modal (Unified Obsidian Editorial Dossier) */}
       <Modal
         isOpen={!!selectedDriverId}
         onClose={handleCloseModal}
         hideHeader
+        containerClassName="modal-sheet-driver"
       >
         {loadingProfile ? (
           <ProfileModalSkeleton />
@@ -478,7 +492,9 @@ export default function DriversPage({ mode = "grid" }) {
           (() => {
             const modalTeamName =
               activeProfile.season_team ||
-              String(activeProfile.teams_driven_for || "").split(",")[0]?.trim() ||
+              String(activeProfile.teams_driven_for || "")
+                .split(",")[0]
+                ?.trim() ||
               "";
             const modalTeamColor = modalTeamName
               ? getTeamColor(modalTeamName)
@@ -489,184 +505,256 @@ export default function DriversPage({ mode = "grid" }) {
             const formattedSeasonPos =
               activeProfile.season_position !== null &&
               activeProfile.season_position !== undefined
-                ? String(activeProfile.season_position).padStart(2, "0")
-                : "-";
+                ? `P${String(activeProfile.season_position).padStart(2, "0")}`
+                : "—";
+            const teamChips = String(activeProfile.teams_driven_for || "")
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean);
 
             return (
-              <div className="driver-profile-modal-content">
-                <div className="f1-driver-modal-hero-card">
-                  <div
-                    className="f1-driver-modal-banner"
-                    style={{
-                      background: `linear-gradient(135deg, ${modalTeamColor}dd 0%, ${modalTeamColor}55 100%)`,
-                    }}
-                  >
-                    {profileHeadshot && (
-                      <img
-                        src={profileHeadshot}
-                        alt={activeProfile.full_name}
-                        className="f1-driver-modal-portrait"
-                        onError={(e) => {
-                          e.currentTarget.src = DEFAULT_DRIVER_SILHOUETTE;
-                        }}
-                      />
-                    )}
-                    {modalTeamLogo && (
+              <div
+                className="paddock-driver-sheet"
+                style={{ "--sheet-accent": modalTeamColor }}
+              >
+                {/* LEFT COLUMN: TONAL PORTRAIT STAGE */}
+                <aside
+                  className="paddock-driver-stage"
+                  style={{
+                    background: `linear-gradient(165deg, ${modalTeamColor}38 0%, #151821 58%, #101218 100%)`,
+                  }}
+                >
+                  <div className="paddock-stage-top">
+                    {modalTeamLogo ? (
                       <img
                         src={modalTeamLogo}
-                        alt=""
-                        className="f1-driver-modal-team-watermark"
+                        alt={modalTeamName}
+                        className="paddock-stage-logo"
                         onError={(e) => {
                           e.currentTarget.style.display = "none";
                         }}
                       />
+                    ) : (
+                      <span />
                     )}
+                    <CountryFlag name={activeProfile.nationality} size={22} />
                   </div>
 
-                  <div className="f1-driver-modal-identity">
-                    <div className="f1-driver-modal-name-row">
-                      <div>
-                        <h2 className="profile-modal-name">
-                          <WikiLink
-                            text={activeProfile.full_name}
-                            url={activeProfile.driver_wiki_url}
-                          />
-                        </h2>
-                        <div className="f1-driver-modal-subline">
-                          <span>{profileNumber || "-"}</span>
-                          {modalTeamName && <span> | {modalTeamName}</span>}
-                        </div>
+                  {profileNumber && (
+                    <span className="paddock-stage-ghost-num" aria-hidden="true">
+                      {profileNumber}
+                    </span>
+                  )}
+
+                  {profileHeadshot && (
+                    <img
+                      src={profileHeadshot}
+                      alt={activeProfile.full_name}
+                      className="paddock-stage-portrait"
+                      onError={(e) => {
+                        e.currentTarget.src = DEFAULT_DRIVER_SILHOUETTE;
+                      }}
+                    />
+                  )}
+                </aside>
+
+                {/* RIGHT COLUMN: EDITORIAL DOSSIER */}
+                <div className="paddock-driver-body">
+                  <header className="paddock-driver-header">
+                    <div className="paddock-driver-eyebrow">
+                      {modalTeamLogo && (
+                        <img
+                          src={modalTeamLogo}
+                          alt={modalTeamName}
+                          className="paddock-eyebrow-logo"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                          }}
+                        />
+                      )}
+                      <span>{modalTeamName || "Formula 1 Driver"}</span>
+                      {profileNumber && (
+                        <>
+                          <span className="paddock-eyebrow-sep">·</span>
+                          <span className="paddock-eyebrow-num">
+                            {profileNumber}
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <h2 className="paddock-driver-name">
+                      <WikiLink
+                        text={activeProfile.full_name}
+                        url={activeProfile.driver_wiki_url}
+                      />
+                    </h2>
+
+                    <dl className="paddock-meta-strip">
+                      <div className="paddock-meta-pair">
+                        <dt>Nationality</dt>
+                        <dd>{activeProfile.nationality || "—"}</dd>
                       </div>
-                      <CountryFlag name={activeProfile.nationality} size={26} />
-                    </div>
+                      <div className="paddock-meta-pair">
+                        <dt>Born</dt>
+                        <dd>
+                          {formatBirthDate(
+                            activeProfile.birth_date ||
+                              activeProfile.date_of_birth
+                          )}
+                        </dd>
+                      </div>
+                      <div className="paddock-meta-pair">
+                        <dt>Highest Grid</dt>
+                        <dd>
+                          {activeProfile.highest_grid
+                            ? `P${activeProfile.highest_grid}`
+                            : "—"}
+                        </dd>
+                      </div>
+                      <div className="paddock-meta-pair">
+                        <dt>Seasons</dt>
+                        <dd>{activeProfile.seasons_active || "—"}</dd>
+                      </div>
+                    </dl>
+                  </header>
 
-                    <div className="profile-modal-plain-meta">
-                      <span>
-                        Country : {activeProfile.nationality || "-"}
-                      </span>
-                      <span>
-                        Date of Birth :{" "}
-                        {activeProfile.birth_date ||
-                          activeProfile.date_of_birth ||
-                          "-"}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* 1. SEASON SUMMARY (Only shown when opened for a driver in the active season) */}
-                {isSeasonContext && activeProfile.season_year && (
-                  <div className="driver-stat-section">
-                    <div className="f1-driver-modal-season-hero">
-                      <div className="f1-driver-season-pos-block">
-                        <span className="f1-driver-pos-solid">
+                  {/* Active Season Snapshot */}
+                  {isSeasonContext && activeProfile.season_year && (
+                    <div className="paddock-season-strip">
+                      <div className="paddock-season-cell">
+                        <span className="paddock-season-kicker">
+                          {activeProfile.season_year} Championship
+                        </span>
+                        <strong className="paddock-season-big">
                           {formattedSeasonPos}
-                        </span>
-                        <span className="driver-stat-label">
-                          {activeProfile.season_year} Season Position (
-                          {formatOrdinal(activeProfile.season_position)})
-                        </span>
+                          <small>
+                            {formatOrdinal(activeProfile.season_position)} overall
+                          </small>
+                        </strong>
                       </div>
-
-                      <div className="f1-driver-season-pts-block">
-                        <div
-                          className="f1-driver-pts-val"
+                      <div className="paddock-season-cell is-right">
+                        <span className="paddock-season-kicker">
+                          Season Points
+                        </span>
+                        <strong
+                          className="paddock-season-big"
                           style={{ color: modalTeamColor }}
                         >
                           <AnimatedNumber
                             value={activeProfile.season_points ?? 0}
                           />
-                          <span className="f1-driver-pts-unit">PTS</span>
-                        </div>
-                        <span className="driver-stat-label">
-                          {activeProfile.season_year} Season Points
-                        </span>
+                          <small>pts</small>
+                        </strong>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Open Borderless Career Record Grid */}
+                  <div className="paddock-career-block">
+                    <span className="paddock-section-kicker">Career Record</span>
+                    <div className="paddock-career-grid">
+                      <div className="paddock-stat-item">
+                        <span className="paddock-stat-lbl">Grands Prix</span>
+                        <strong className="paddock-stat-num">
+                          <AnimatedNumber
+                            value={activeProfile.total_races_entered ?? 0}
+                          />
+                        </strong>
+                      </div>
+                      <div className="paddock-stat-item">
+                        <span className="paddock-stat-lbl">Career Points</span>
+                        <strong className="paddock-stat-num">
+                          <AnimatedNumber
+                            value={activeProfile.total_career_points ?? 0}
+                          />
+                        </strong>
+                      </div>
+                      <div className="paddock-stat-item">
+                        <span className="paddock-stat-lbl">Race Wins</span>
+                        <strong className="paddock-stat-num">
+                          <AnimatedNumber
+                            value={activeProfile.total_career_wins ?? 0}
+                          />
+                        </strong>
+                      </div>
+                      <div className="paddock-stat-item">
+                        <span className="paddock-stat-lbl">Podiums</span>
+                        <strong className="paddock-stat-num">
+                          <AnimatedNumber
+                            value={activeProfile.total_career_podiums ?? 0}
+                          />
+                        </strong>
+                      </div>
+                      <div className="paddock-stat-item">
+                        <span className="paddock-stat-lbl">Pole Positions</span>
+                        <strong className="paddock-stat-num">
+                          <AnimatedNumber
+                            value={activeProfile.total_career_poles ?? 0}
+                          />
+                        </strong>
+                      </div>
+                      <div className="paddock-stat-item">
+                        <span className="paddock-stat-lbl">Fastest Laps</span>
+                        <strong className="paddock-stat-num">
+                          <AnimatedNumber
+                            value={activeProfile.total_fastest_laps ?? 0}
+                          />
+                        </strong>
+                      </div>
+                      <div className="paddock-stat-item">
+                        <span className="paddock-stat-lbl">World Titles</span>
+                        <strong className="paddock-stat-num">
+                          <AnimatedNumber
+                            value={activeProfile.world_championships ?? 0}
+                          />
+                        </strong>
+                      </div>
+                      <div className="paddock-stat-item">
+                        <span className="paddock-stat-lbl">Retirements</span>
+                        <strong className="paddock-stat-num">
+                          <AnimatedNumber
+                            value={activeProfile.total_dnfs ?? 0}
+                          />
+                        </strong>
                       </div>
                     </div>
                   </div>
-                )}
 
-                {/* 2. FOCUSED CAREER STATISTICS (2-Column Editorial Hairline Grid) */}
-            <div className="driver-stat-section">
-              <div className="driver-stat-pair-grid">
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">Grand Prix Races</span>
-                  <strong className="driver-stat-val">
-                    <AnimatedNumber value={activeProfile.total_races_entered ?? 0} />
-                  </strong>
+                  {teamChips.length > 0 && (
+                    <div className="paddock-teams-block">
+                      <span className="paddock-section-kicker">
+                        Teams Driven For
+                      </span>
+                      <div className="paddock-teams-list">
+                        {teamChips.map((tm) => {
+                          const tmLogo = getTeamLogo(tm);
+                          const tmColor = getTeamColor(tm);
+                          return (
+                            <span key={tm} className="paddock-team-entry">
+                              <span
+                                className="paddock-team-entry-bar"
+                                style={{ backgroundColor: tmColor }}
+                              />
+                              {tmLogo && (
+                                <img
+                                  src={tmLogo}
+                                  alt=""
+                                  className="paddock-team-entry-logo"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = "none";
+                                  }}
+                                />
+                              )}
+                              <span>{tm}</span>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">Grand Prix Points</span>
-                  <strong className="driver-stat-val">
-                    <AnimatedNumber value={activeProfile.total_career_points ?? 0} />
-                  </strong>
-                </div>
-
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">Grand Prix Wins</span>
-                  <strong className="driver-stat-val">
-                    <AnimatedNumber value={activeProfile.total_career_wins ?? 0} />
-                  </strong>
-                </div>
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">Podiums</span>
-                  <strong className="driver-stat-val">
-                    <AnimatedNumber value={activeProfile.total_career_podiums ?? 0} />
-                  </strong>
-                </div>
-
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">Poles</span>
-                  <strong className="driver-stat-val">
-                    <AnimatedNumber value={activeProfile.total_career_poles ?? 0} />
-                  </strong>
-                </div>
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">Fastest Laps</span>
-                  <strong className="driver-stat-val">
-                    <AnimatedNumber value={activeProfile.total_fastest_laps ?? 0} />
-                  </strong>
-                </div>
-
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">DNFs</span>
-                  <strong className="driver-stat-val">
-                    <AnimatedNumber value={activeProfile.total_dnfs ?? 0} />
-                  </strong>
-                </div>
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">World Champions</span>
-                  <strong className="driver-stat-val">
-                    <AnimatedNumber value={activeProfile.world_championships ?? 0} />
-                  </strong>
-                </div>
-
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">Highest Grid</span>
-                  <strong className="driver-stat-val">
-                    {activeProfile.highest_grid
-                      ? `P${activeProfile.highest_grid}`
-                      : "-"}
-                  </strong>
-                </div>
-                <div className="driver-stat-cell">
-                  <span className="driver-stat-label">Seasons Active</span>
-                  <strong className="driver-stat-val-sm">
-                    {activeProfile.seasons_active || "-"}
-                  </strong>
-                </div>
-
-                {activeProfile.teams_driven_for && (
-                  <div className="driver-stat-cell driver-stat-span2">
-                    <span className="driver-stat-label">Teams Driven For</span>
-                    <strong className="driver-stat-val-sm">
-                      {activeProfile.teams_driven_for}
-                    </strong>
-                  </div>
-                )}
               </div>
-            </div>
-          </div>
             );
           })()
         ) : (
