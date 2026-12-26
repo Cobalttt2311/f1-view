@@ -1,22 +1,19 @@
-import React, { Suspense, lazy } from "react";
+import React from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Header from "./components/layout/Header";
-import OnboardingIntro from "./components/common/OnboardingIntro";
 
-// Lazy-loaded Route Pages (Code Splitting)
-const DashboardPage = lazy(() => import("./pages/Dashboard/DashboardPage"));
-const CalendarPage = lazy(() => import("./pages/Calendar/CalendarPage"));
-const PracticesPage = lazy(() => import("./pages/Practices/PracticesPage"));
-const SprintsPage = lazy(() => import("./pages/Sprints/SprintsPage"));
-const StandingsPage = lazy(() => import("./pages/Standings/StandingsPage"));
-const WeekendHubPage = lazy(() => import("./pages/WeekendHub/WeekendHubPage"));
-const DriversPage = lazy(() => import("./pages/Drivers/DriversPage"));
-const ConstructorsPage = lazy(() => import("./pages/Constructors/ConstructorsPage"));
-const CircuitsPage = lazy(() => import("./pages/Circuits/CircuitsPage"));
-const AnalyticsPage = lazy(() => import("./pages/Analytics/AnalyticsPage"));
-const TelemetryPage = lazy(() => import("./pages/Telemetry/TelemetryPage"));
-const HallOfFamePage = lazy(() => import("./pages/HallOfFame/HallOfFamePage"));
-const ChampionDetailPage = lazy(() => import("./pages/HallOfFame/ChampionDetailPage"));
+// 11 Core Pages
+import DashboardPage from "./pages/Dashboard/DashboardPage";
+import CalendarPage from "./pages/Calendar/CalendarPage";
+import PracticesPage from "./pages/Practices/PracticesPage";
+import SprintsPage from "./pages/Sprints/SprintsPage";
+import StandingsPage from "./pages/Standings/StandingsPage";
+import WeekendHubPage from "./pages/WeekendHub/WeekendHubPage";
+import DriversPage from "./pages/Drivers/DriversPage";
+import ConstructorsPage from "./pages/Constructors/ConstructorsPage";
+import CircuitsPage from "./pages/Circuits/CircuitsPage";
+import AnalyticsPage from "./pages/Analytics/AnalyticsPage";
+import TelemetryPage from "./pages/Telemetry/TelemetryPage";
 
 class ViewErrorBoundary extends React.Component {
   constructor(props) {
@@ -61,20 +58,11 @@ export default function App() {
 
   return (
     <>
-      <OnboardingIntro />
       <Header />
       <div className="f1-app-container">
         <main className="f1-main-content">
           <ViewErrorBoundary resetKey={location.pathname}>
-            <Suspense
-              fallback={
-                <div className="f1-empty-state" style={{ marginTop: "32px" }}>
-                  <i className="fa-solid fa-spinner fa-spin" style={{ marginRight: "8px", color: "var(--f1-red)" }} />
-                  Loading view...
-                </div>
-              }
-            >
-              <Routes>
+            <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/calendar" element={<CalendarPage />} />
@@ -107,9 +95,10 @@ export default function App() {
                 path="/season-insights"
                 element={<AnalyticsPage mode="season" />}
               />
-              <Route path="/hall-of-fame" element={<HallOfFamePage />} />
-              <Route path="/hall-of-fame/:slug" element={<ChampionDetailPage />} />
-              <Route path="/records" element={<AnalyticsPage mode="records" />} />
+              <Route
+                path="/hall-of-fame"
+                element={<AnalyticsPage mode="hall-of-fame" />}
+              />
               <Route
                 path="/analytics"
                 element={<Navigate to="/season-insights" replace />}
@@ -121,7 +110,6 @@ export default function App() {
               />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Routes>
-            </Suspense>
           </ViewErrorBoundary>
         </main>
       </div>

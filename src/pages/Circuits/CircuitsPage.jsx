@@ -1,5 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { F1Api, toArray } from "../../api/client";
 import WikiLink from "../../components/common/WikiLink";
@@ -96,16 +95,7 @@ function FeaturedCircuitCard({ circuit, onSelect }) {
 }
 
 export default function CircuitsPage() {
-  const [searchParams] = useSearchParams();
-  const [search, setSearch] = useState(() => searchParams.get("q") || "");
-
-  useEffect(() => {
-    const q = searchParams.get("q");
-    if (q !== null) {
-      setSearch(q);
-      setPage(1);
-    }
-  }, [searchParams]);
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const itemsPerPage = 12;
 

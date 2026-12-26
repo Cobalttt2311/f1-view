@@ -1,5 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
-import { useSearchParams } from "react-router-dom";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSeason } from "../../context/SeasonContext";
 import { F1Api, toArray, toObject } from "../../api/client";
@@ -124,16 +123,7 @@ function formatOrdinal(n) {
 
 export default function DriversPage({ mode = "grid" }) {
   const { season } = useSeason();
-  const [searchParams] = useSearchParams();
-  const [search, setSearch] = useState(() => searchParams.get("q") || "");
-
-  useEffect(() => {
-    const q = searchParams.get("q");
-    if (q !== null) {
-      setSearch(q);
-      setPage(1);
-    }
-  }, [searchParams]);
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const itemsPerPage = 15;
 
