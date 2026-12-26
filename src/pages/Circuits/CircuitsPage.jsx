@@ -225,6 +225,7 @@ export default function CircuitsPage() {
         isOpen={!!selectedCircuit}
         onClose={() => setSelectedCircuit(null)}
         hideHeader
+        containerClassName="modal-sheet-circuit"
       >
         {selectedCircuit && (() => {
           const modalSvgUrl = getCircuitTrackMap(
@@ -243,164 +244,173 @@ export default function CircuitsPage() {
             selectedCircuit.length_km !== undefined &&
             selectedCircuit.length_km !== null
               ? Number(selectedCircuit.length_km).toFixed(3)
-              : "-";
+              : "—";
 
           return (
-            <div className="f1-circuit-modal-card">
+            <div className="paddock-circuit-sheet">
               <div
-                className="f1-circuit-modal-map-stage"
+                className="paddock-circuit-hero"
                 style={{
                   backgroundImage: modalHeroUrl
-                    ? `linear-gradient(180deg, rgba(10,11,16,0.58) 0%, rgba(10,11,16,0.82) 100%), url("${modalHeroUrl}")`
-                    : "radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02))",
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
+                    ? `url("${modalHeroUrl}")`
+                    : undefined,
                 }}
               >
-                {modalSvgUrl ? (
-                  <img
-                    src={modalSvgUrl}
-                    alt={selectedCircuit.name}
-                    className="f1-circuit-modal-svg"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
-                  />
-                ) : (
-                  <div className="circuit-card-svg-fallback">
-                    <span>
-                      {selectedCircuit.location ||
-                        selectedCircuit.country ||
-                        "CIRCUIT"}
-                    </span>
+                <div className="paddock-circuit-hero-scrim" aria-hidden="true" />
+
+                <div className="paddock-circuit-hero-inner">
+                  <div className="paddock-circuit-hero-left">
+                    <div className="paddock-driver-eyebrow">
+                      <CountryFlag name={selectedCircuit.country} size={16} />
+                      <span>{selectedCircuit.country || "Circuit"}</span>
+                      {selectedCircuit.location && (
+                        <>
+                          <span className="paddock-eyebrow-sep">·</span>
+                          <span>{selectedCircuit.location}</span>
+                        </>
+                      )}
+                    </div>
+
+                    <h3 className="paddock-circuit-title">
+                      <WikiLink
+                        text={selectedCircuit.name}
+                        url={selectedCircuit.circuit_wiki_url}
+                      />
+                    </h3>
+
+                    <div className="paddock-circuit-length-badge">
+                      <strong>{lengthText}</strong>
+                      {lengthText !== "—" && <span>km</span>}
+                    </div>
                   </div>
-                )}
+
+                  <div className="paddock-circuit-hero-map">
+                    {modalSvgUrl ? (
+                      <img
+                        src={modalSvgUrl}
+                        alt={selectedCircuit.name}
+                        className="f1-circuit-modal-svg"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <div className="circuit-card-svg-fallback">
+                        <span>
+                          {selectedCircuit.location ||
+                            selectedCircuit.country ||
+                            "Circuit"}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              <div className="f1-circuit-modal-header">
-                <div>
-                  <h3 className="f1-circuit-modal-country">
-                    <WikiLink
-                      text={selectedCircuit.country || selectedCircuit.name}
-                      url={selectedCircuit.circuit_wiki_url}
-                    />
-                  </h3>
-                  <p className="f1-circuit-modal-name">
-                    {selectedCircuit.name}
-                    {selectedCircuit.location
-                      ? ` | ${selectedCircuit.location}`
-                      : ""}
-                  </p>
-                </div>
-                <CountryFlag name={selectedCircuit.country} size={28} />
-              </div>
-
-              <div className="f1-circuit-modal-length">
-                <span className="f1-circuit-length-num">{lengthText}</span>
-                {lengthText !== "-" && (
-                  <span className="f1-circuit-length-unit">KM</span>
-                )}
-              </div>
-
-              <div className="f1-circuit-modal-metrics">
-                <div className="f1-circuit-metric-item">
-                  <strong className="f1-circuit-metric-val">
-                    {selectedCircuit.first_grand_prix ?? "-"}
-                  </strong>
-                  <span className="f1-circuit-metric-label">First GP</span>
-                </div>
-
-                <div className="f1-circuit-metric-item">
-                  <strong className="f1-circuit-metric-val">
-                    {selectedCircuit.number_of_gps ?? 0}
-                  </strong>
-                  <span className="f1-circuit-metric-label">
-                    Number of Grand Prix
-                  </span>
-                </div>
-
-                <div className="f1-circuit-metric-item">
-                  <strong className="f1-circuit-metric-val">
-                    {selectedCircuit.lap_record_time || "-"}
-                  </strong>
-                  <span className="f1-circuit-metric-label">
-                    Lap record
-                    {selectedCircuit.lap_record_driver
-                      ? ` | ${selectedCircuit.lap_record_driver}${
-                          selectedCircuit.lap_record_year
+              <div className="paddock-circuit-body">
+                <dl className="paddock-circuit-specs">
+                  <div className="paddock-meta-pair">
+                    <dt>First Grand Prix</dt>
+                    <dd>{selectedCircuit.first_grand_prix ?? "—"}</dd>
+                  </div>
+                  <div className="paddock-meta-pair">
+                    <dt>Races Held</dt>
+                    <dd>{selectedCircuit.number_of_gps ?? 0}</dd>
+                  </div>
+                  <div className="paddock-meta-pair is-wide">
+                    <dt>Lap Record</dt>
+                    <dd>
+                      {selectedCircuit.lap_record_time || "—"}
+                      {selectedCircuit.lap_record_driver && (
+                        <span className="paddock-record-holder">
+                          {" "}
+                          · {selectedCircuit.lap_record_driver}
+                          {selectedCircuit.lap_record_year
                             ? ` (${selectedCircuit.lap_record_year})`
-                            : ""
-                        }`
-                      : ""}
+                            : ""}
+                        </span>
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="paddock-circuit-winners-wrap">
+                  <span className="paddock-section-kicker">
+                    Past Grand Prix Winners
                   </span>
+
+                  {loadingHistory ? (
+                    <TablePanelSkeleton rows={6} cols={5} />
+                  ) : safeWinnersHistory.length > 0 ? (
+                    <div
+                      className="table-responsive"
+                      style={{ maxHeight: "380px" }}
+                    >
+                      <table className="f1-minimal-table">
+                        <thead>
+                          <tr>
+                            <th>Season</th>
+                            <th>Grand Prix</th>
+                            <th>Winner</th>
+                            <th>Team</th>
+                            <th className="text-right">Time</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {safeWinnersHistory.map((h, i) => {
+                            const winnerName =
+                              h.winner_name || h.driver_name || h.winner || "—";
+                            const teamName =
+                              h.winning_team ||
+                              h.constructor_name ||
+                              h.team ||
+                              "—";
+                            return (
+                              <tr key={i}>
+                                <td className="cell-round">{h.year}</td>
+                                <td>
+                                  <WikiLink
+                                    text={h.grand_prix_name || h.race_name}
+                                    url={h.race_wiki_url}
+                                  />
+                                </td>
+                                <td>
+                                  <DriverBadge
+                                    name={winnerName}
+                                    team={teamName}
+                                    season={h.year}
+                                    wikiUrl={h.driver_wiki_url}
+                                  />
+                                </td>
+                                <td>
+                                  <TeamBadge
+                                    name={teamName}
+                                    season={h.year}
+                                    wikiUrl={h.constructor_wiki_url}
+                                  />
+                                </td>
+                                <td className="cell-tabular text-right">
+                                  {h.winning_time ||
+                                    h.time ||
+                                    h.race_time ||
+                                    "—"}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="f1-empty-state">
+                      No recorded Grand Prix winner history for this circuit.
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
           );
         })()}
-
-        <div className="f1-circuit-modal-winners-head">
-          <span>PAST GRAND PRIX WINNERS</span>
-        </div>
-
-        {loadingHistory ? (
-          <TablePanelSkeleton rows={6} cols={5} />
-        ) : safeWinnersHistory.length > 0 ? (
-          <div className="table-responsive" style={{ maxHeight: "480px" }}>
-            <table className="f1-minimal-table">
-              <thead>
-                <tr>
-                  <th>SEASON</th>
-                  <th>GRAND PRIX</th>
-                  <th>WINNER</th>
-                  <th>TEAM</th>
-                  <th className="text-right">TIME</th>
-                </tr>
-              </thead>
-              <tbody>
-                {safeWinnersHistory.map((h, i) => {
-                  const winnerName =
-                    h.winner_name || h.driver_name || h.winner || "-";
-                  const teamName =
-                    h.winning_team || h.constructor_name || h.team || "-";
-                  return (
-                    <tr key={i}>
-                      <td className="cell-round">{h.year}</td>
-                      <td>
-                        <WikiLink
-                          text={h.grand_prix_name || h.race_name}
-                          url={h.race_wiki_url}
-                        />
-                      </td>
-                      <td>
-                        <DriverBadge
-                          name={winnerName}
-                          team={teamName}
-                          season={h.year}
-                          wikiUrl={h.driver_wiki_url}
-                        />
-                      </td>
-                      <td>
-                        <TeamBadge
-                          name={teamName}
-                          season={h.year}
-                          wikiUrl={h.constructor_wiki_url}
-                        />
-                      </td>
-                      <td className="cell-tabular text-right">
-                        {h.winning_time || h.time || h.race_time || "-"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="f1-empty-state">
-            No recorded Grand Prix winner history for this circuit.
-          </div>
-        )}
       </Modal>
     </section>
   );

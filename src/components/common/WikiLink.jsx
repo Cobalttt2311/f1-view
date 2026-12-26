@@ -9,11 +9,13 @@ export default function WikiLink({ text, url, extraClass = "" }) {
       href={url}
       target="_blank"
       rel="noopener noreferrer"
-      className={`wiki-link ${extraClass}`}
-      title={`View Wikipedia for ${text}`}
+      className={`wiki-link ${extraClass}`.trim()}
+      title={`Open ${text} on Wikipedia`}
     >
-      {text}{" "}
-      <i className="fa-solid fa-arrow-up-right-from-square wiki-icon"></i>
+      <span className="wiki-link-text">{text}</span>
+      <span className="wiki-arrow" aria-hidden="true">
+        &#8599;
+      </span>
     </a>
   );
 }

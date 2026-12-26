@@ -1,10 +1,11 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSeason } from "../../context/SeasonContext";
 import { F1Api, toArray } from "../../api/client";
 import DriverFormChart from "../../components/charts/DriverFormChart";
 import PointsProgressionChart from "../../components/charts/PointsProgressionChart";
 import WikiLink from "../../components/common/WikiLink";
+import Modal from "../../components/common/Modal";
 import { CountryFlag } from "../../utils/flags";
 import DriverBadge from "../../components/common/DriverBadge";
 import TeamBadge from "../../components/common/TeamBadge";
@@ -23,22 +24,32 @@ import {
 } from "../../utils/f1Assets";
 
 const METRIC_TITLES = {
-  "world-champions": "WORLD CHAMPIONS HALL OF FAME",
-  "biggest-movers": "GREATEST COMEBACKS & POSITIONS GAINED",
-  "pit-stops-eff": "PIT STOP EFFICIENCY & DURATION BY TEAM",
-  "teammate-quali": "TEAMMATE QUALIFYING BATTLES",
-  "driver-form": "DRIVER ROLLING FORM",
-  "points-progression": "CUMULATIVE SEASON POINTS TRAJECTORY",
-  "pole-to-win": "POLE-TO-WIN CONVERSION RATE",
-  "dnf-circuits": "HIGH DNF & INCIDENT-PRONE TRACKS",
-  "deep-grid-wins": "MIRACLE WINS FROM DEEPEST GRID",
-  "most-laps-led": "ALL-TIME LAPS LED",
-  "fastest-speeds": "FASTEST RACE SPEED TRAPS RECORDED IN HISTORY",
-  "all-time-winners": "ALL-TIME GRAND PRIX WINNERS",
-  "constructor-one-twos": "CONSTRUCTOR 1-2 FINISHES IN HISTORY",
-  "youngest-winners": "YOUNGEST RACE WINNERS IN F1 HISTORY",
-  "circuit-masters": "KING OF THE CIRCUIT",
+  "world-champions": "World Champions Hall of Fame",
+  "biggest-movers": "Greatest Comebacks & Positions Gained",
+  "pit-stops-eff": "Pit Stop Efficiency & Duration",
+  "teammate-quali": "Teammate Qualifying Head-to-Head",
+  "driver-form": "Driver Rolling Form",
+  "points-progression": "Cumulative Season Points Trajectory",
+  "pole-to-win": "Pole-to-Win Conversion Rate",
+  "dnf-circuits": "High DNF & Incident-Prone Circuits",
+  "deep-grid-wins": "Victories from Deepest Grid Slots",
+  "most-laps-led": "All-Time Laps Led",
+  "fastest-speeds": "Fastest Race Speed Traps",
+  "all-time-winners": "All-Time Grand Prix Winners",
+  "constructor-one-twos": "Constructor 1–2 Finishes",
+  "youngest-winners": "Youngest Grand Prix Winners",
+  "circuit-masters": "King of the Circuit",
 };
+
+function formatAnalyticsColumn(key) {
+  return String(key || "")
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase())
+    .replace(/\bDnf\b/g, "DNF")
+    .replace(/\bGp\b/g, "GP")
+    .replace(/\bKph\b/g, "km/h")
+    .replace(/\bPct\b/g, "%");
+}
 
 const METRIC_DESCRIPTIONS = {
   "world-champions":
@@ -79,6 +90,8 @@ export default function AnalyticsPage({ mode = "season" }) {
   const [seasonalMetric, setSeasonalMetric] = useState("teammate-quali");
   const [historicalMetric, setHistoricalMetric] = useState("world-champions");
   const [selectedChampion, setSelectedChampion] = useState(null);
+  const [hofReadProgress, setHofReadProgress] = useState(0);
+  const hofScrollRef = useRef(null);
 
   const { data: seasonalData = [], isLoading: loadingSeasonal } = useQuery({
     queryKey: ["seasonalAnalytics", season, seasonalMetric],
@@ -153,6 +166,24 @@ export default function AnalyticsPage({ mode = "season" }) {
     currentData,
     null
   );
+
+  useEffect(() => {
+    if (!selectedChampion) return;
+    setHofReadProgress(0);
+    if (hofScrollRef.current) {
+      hofScrollRef.current.scrollTop = 0;
+    }
+  }, [selectedChampion]);
+
+  const handleHofScroll = (e) => {
+    const el = e.currentTarget;
+    const maxScroll = el.scrollHeight - el.clientHeight;
+    if (maxScroll <= 0) {
+      setHofReadProgress(100);
+      return;
+    }
+    setHofReadProgress(Math.min(100, Math.max(0, (el.scrollTop / maxScroll) * 100)));
+  };
 
   // Normalize teammate battles whether backend returns per-driver rows or paired rows
   const teammatePairs = useMemo(() => {
@@ -581,7 +612,7 @@ export default function AnalyticsPage({ mode = "season" }) {
                         }
                         onClick={() => requestSort(key)}
                       >
-                        {key.replace(/_/g, " ").toUpperCase()}{" "}
+                        {formatAnalyticsColumn(key)}{" "}
                         <span className="sort-icon"></span>
                       </th>
                     ))}
@@ -688,50 +719,63 @@ export default function AnalyticsPage({ mode = "season" }) {
         </div>
       </div>
 
-      {selectedChampion && (
-        <div
-          className="hof-modal-overlay"
-          onClick={() => setSelectedChampion(null)}
-        >
-          <div
-            className="hof-modal-card"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="hof-modal-hero">
+      <Modal
+        isOpen={!!selectedChampion}
+        onClose={() => setSelectedChampion(null)}
+        hideHeader
+        containerClassName="modal-sheet-hof"
+      >
+        {selectedChampion && (
+          <article className="paddock-hof-sheet">
+            <div className="paddock-hof-progress-track" aria-hidden="true">
+              <div
+                className="paddock-hof-progress-fill"
+                style={{ width: `${hofReadProgress}%` }}
+              />
+            </div>
+
+            <div
+              ref={hofScrollRef}
+              className="paddock-hof-scroll"
+              onScroll={handleHofScroll}
+            >
               {selectedChampion.image_path && (
-                <img
-                  src={selectedChampion.image_path}
-                  alt={selectedChampion.driver_name}
-                />
+                <div className="paddock-hof-hero">
+                  <img
+                    src={selectedChampion.image_path}
+                    alt={selectedChampion.driver_name}
+                  />
+                  <div className="paddock-hof-hero-fade" aria-hidden="true" />
+                </div>
               )}
-              <button
-                type="button"
-                className="hof-modal-close"
-                onClick={() => setSelectedChampion(null)}
-                aria-label="Close"
-              >
-                <i className="fa-solid fa-xmark"></i>
-              </button>
-            </div>
 
-            <div className="hof-modal-content">
-              <div className="hof-card-header">
-                <h3 className="hof-card-name" style={{ fontSize: "22px" }}>
+              <div className="paddock-hof-body">
+                <div className="paddock-hof-eyebrow">
+                  <span>Hall of Fame</span>
                   {selectedChampion.nationality && (
-                    <CountryFlag
-                      name={selectedChampion.nationality}
-                      size={20}
-                    />
+                    <>
+                      <span className="paddock-eyebrow-sep">·</span>
+                      <span className="paddock-hof-nation">
+                        <CountryFlag
+                          name={selectedChampion.nationality}
+                          size={15}
+                        />
+                        <span>{selectedChampion.nationality}</span>
+                      </span>
+                    </>
                   )}
-                  <span>{selectedChampion.driver_name}</span>
-                </h3>
-              </div>
+                </div>
 
-              <p className="hof-modal-bio">{selectedChampion.bio}</p>
+                <h3 className="paddock-hof-name">
+                  {selectedChampion.driver_name}
+                </h3>
+
+                <p className="paddock-hof-bio">{selectedChampion.bio}</p>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </article>
+        )}
+      </Modal>
     </section>
   );
 }

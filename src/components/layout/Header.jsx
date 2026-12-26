@@ -68,6 +68,9 @@ export default function Header() {
       syncMeta?.last_synced_at_wib ||
       "Up to date";
 
+  const lastSyncDateMatch = String(lastSyncStr || "").match(/\d{4}-\d{2}-\d{2}/);
+  const lastSyncDateStr = lastSyncDateMatch ? lastSyncDateMatch[0] : lastSyncStr;
+
   return (
     <>
       <header className="f1-header">
@@ -114,9 +117,10 @@ export default function Header() {
               <span className="sync-dot-core"></span>
               <span className="sync-dot-ring"></span>
             </span>
-            <span className="sync-pill-prefix">Synced:</span>
+            <span className="sync-pill-prefix">Last Update</span>
+            <span className="sync-pill-sep" aria-hidden="true">|</span>
             <span className="sync-pill-time" id="last-update-display">
-              {lastSyncStr}
+              {lastSyncDateStr}
             </span>
 
             {/* Hover Details Popover */}

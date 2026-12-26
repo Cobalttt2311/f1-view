@@ -43,7 +43,6 @@ export default function CustomSeasonDropdown() {
         setIsOpen((prev) => !prev);
       }}
     >
-      <span className="season-pill-label">Season</span>
       <span className="season-pill-year" id="selected-season-display">
         {season}
       </span>

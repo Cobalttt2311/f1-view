@@ -275,7 +275,7 @@ export default function ConstructorsPage({ mode = "grid" }) {
                     }
                     onClick={() => requestSort("constructor_name")}
                   >
-                    CONSTRUCTOR TEAM <span className="sort-icon"></span>
+                    Constructor <span className="sort-icon"></span>
                   </th>
                   <th
                     className={
@@ -285,9 +285,9 @@ export default function ConstructorsPage({ mode = "grid" }) {
                     }
                     onClick={() => requestSort("constructor_nationality")}
                   >
-                    NATIONALITY <span className="sort-icon"></span>
+                    Nationality <span className="sort-icon"></span>
                   </th>
-                  <th className="text-right">HISTORY</th>
+                  <th className="text-right">Reference</th>
                 </tr>
               </thead>
               <tbody>
@@ -303,11 +303,13 @@ export default function ConstructorsPage({ mode = "grid" }) {
                         />
                       </td>
                       <td>
-                        <CountryFlag
-                          name={c.constructor_nationality}
-                          size={18}
-                        />
-                        <span>{c.constructor_nationality || "-"}</span>
+                        <span className="cell-flag-inline">
+                          <CountryFlag
+                            name={c.constructor_nationality}
+                            size={17}
+                          />
+                          <span>{c.constructor_nationality || "—"}</span>
+                        </span>
                       </td>
                       <td className="text-right">
                         {c.constructor_wiki_url ? (
@@ -318,10 +320,10 @@ export default function ConstructorsPage({ mode = "grid" }) {
                             className="f1-row-action-btn"
                           >
                             <span>Wikipedia</span>
-                            <i className="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span aria-hidden="true">&#8599;</span>
                           </a>
                         ) : (
-                          "-"
+                          "—"
                         )}
                       </td>
                     </tr>

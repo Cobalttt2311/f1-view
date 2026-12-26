@@ -1,6 +1,13 @@
 import React, { useEffect } from "react";
 
-export default function Modal({ isOpen, onClose, title, hideHeader = false, children }) {
+export default function Modal({
+  isOpen,
+  onClose,
+  title,
+  hideHeader = false,
+  containerClassName = "",
+  children,
+}) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") onClose();
@@ -23,9 +30,13 @@ export default function Modal({ isOpen, onClose, title, hideHeader = false, chil
       onClick={onClose}
       style={{ display: "flex" }}
     >
-      <div className={`modal-container ${hideHeader ? "modal-no-header" : ""}`} onClick={(e) => e.stopPropagation()}>
+      <div
+        className={`modal-container ${hideHeader ? "modal-no-header" : ""} ${containerClassName}`.trim()}
+        onClick={(e) => e.stopPropagation()}
+      >
         {hideHeader ? (
           <button
+            type="button"
             className="modal-close modal-close-floating"
             onClick={onClose}
             aria-label="Close"
@@ -36,6 +47,7 @@ export default function Modal({ isOpen, onClose, title, hideHeader = false, chil
           <div className="modal-header">
             <h3>{title}</h3>
             <button
+              type="button"
               className="modal-close"
               onClick={onClose}
               aria-label="Close"
