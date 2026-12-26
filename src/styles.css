@@ -516,9 +516,17 @@ a {
 }
 
 .sync-pill-prefix {
-  color: var(--f1-text-muted);
+  color: var(--f1-text-secondary);
   font-weight: 600;
   font-size: 12px;
+  white-space: nowrap;
+}
+
+.sync-pill-sep {
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .sync-pill-time {
@@ -526,6 +534,7 @@ a {
   font-weight: 700;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* Sync Popover */
