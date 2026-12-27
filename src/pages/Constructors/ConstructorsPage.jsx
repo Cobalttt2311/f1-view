@@ -287,12 +287,11 @@ export default function ConstructorsPage({ mode = "grid" }) {
                   >
                     Nationality <span className="sort-icon"></span>
                   </th>
-                  <th className="text-right">Reference</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
-                  <TableRowsSkeleton rows={10} cols={3} />
+                  <TableRowsSkeleton rows={10} cols={2} />
                 ) : paginated.length > 0 ? (
                   paginated.map((c, idx) => (
                     <tr key={c.constructorId || c.constructor_name || idx}>
@@ -311,26 +310,11 @@ export default function ConstructorsPage({ mode = "grid" }) {
                           <span>{c.constructor_nationality || "—"}</span>
                         </span>
                       </td>
-                      <td className="text-right">
-                        {c.constructor_wiki_url ? (
-                          <a
-                            href={c.constructor_wiki_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="f1-row-action-btn"
-                          >
-                            <span>Wikipedia</span>
-                            <span aria-hidden="true">&#8599;</span>
-                          </a>
-                        ) : (
-                          "—"
-                        )}
-                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="3" className="table-state-cell">
+                    <td colSpan="2" className="table-state-cell">
                       No constructors found.
                     </td>
                   </tr>

@@ -1274,20 +1274,22 @@ a {
 /* Search Input */
 .f1-minimal-search {
   height: 36px;
-  min-width: 260px;
+  min-width: 320px;
+  max-width: 100%;
   padding: 0 14px;
   border-radius: var(--radius-md);
   background: var(--f1-surface-800);
   border: 1px solid var(--f1-border-strong);
   color: #ffffff;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   outline: none;
   transition: var(--transition);
 }
 
 .f1-minimal-search::placeholder {
   color: var(--f1-text-dim);
+  font-weight: 400;
 }
 
 .f1-minimal-search:focus {

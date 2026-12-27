@@ -414,12 +414,11 @@ export default function DriversPage({ mode = "grid" }) {
                   >
                     Nationality <span className="sort-icon"></span>
                   </th>
-                  <th className="text-right">Profile</th>
                 </tr>
               </thead>
               <tbody>
                 {isLoading ? (
-                  <TableRowsSkeleton rows={10} cols={4} />
+                  <TableRowsSkeleton rows={10} cols={3} />
                 ) : paginated.length > 0 ? (
                   paginated.map((d, idx) => (
                     <tr
@@ -444,24 +443,11 @@ export default function DriversPage({ mode = "grid" }) {
                           <span>{d.nationality || "—"}</span>
                         </span>
                       </td>
-                      <td className="text-right">
-                        <button
-                          type="button"
-                          className="f1-row-action-btn"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenDriverProfile(d);
-                          }}
-                        >
-                          <span>Dossier</span>
-                          <i className="fa-solid fa-arrow-right"></i>
-                        </button>
-                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td colSpan="4" className="table-state-cell">
+                    <td colSpan="3" className="table-state-cell">
                       No drivers found.
                     </td>
                   </tr>
