@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useQuery, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { directoryService } from "../services/directoryService";
+import { keepIfSameKey } from "./queryHelpers";
 
 export function useSeasonDrivers(year, search, enabled = true) {
   return useQuery({
@@ -8,7 +9,7 @@ export function useSeasonDrivers(year, search, enabled = true) {
     queryFn: ({ signal }) =>
       directoryService.getSeasonDrivers(year, search, signal),
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: keepIfSameKey("v2", "drivers", "season", year),
   });
 }
 
@@ -62,7 +63,7 @@ export function useSeasonConstructors(year, search, enabled = true) {
     queryFn: ({ signal }) =>
       directoryService.getSeasonConstructors(year, search, signal),
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: keepIfSameKey("v2", "constructors", "season", year),
   });
 }
 

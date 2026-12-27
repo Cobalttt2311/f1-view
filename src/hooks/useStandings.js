@@ -1,5 +1,6 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { standingsService } from "../services/standingsService";
+import { keepIfSameKey } from "./queryHelpers";
 
 export function useDriversStandingsBoard(year, sortBy, sortDir, enabled = true) {
   return useQuery({
@@ -7,7 +8,7 @@ export function useDriversStandingsBoard(year, sortBy, sortDir, enabled = true) 
     queryFn: ({ signal }) =>
       standingsService.getDriversBoard(year, sortBy, sortDir, signal),
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: keepIfSameKey("v2", "standings", "drivers", year),
   });
 }
 
@@ -22,6 +23,6 @@ export function useConstructorsStandingsBoard(
     queryFn: ({ signal }) =>
       standingsService.getConstructorsBoard(year, sortBy, sortDir, signal),
     enabled,
-    placeholderData: keepPreviousData,
+    placeholderData: keepIfSameKey("v2", "standings", "constructors", year),
   });
 }

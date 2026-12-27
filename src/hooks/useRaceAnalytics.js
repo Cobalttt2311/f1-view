@@ -1,5 +1,7 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { raceAnalyticsService } from "../services/raceAnalyticsService";
+import { keepIfSameKey } from "./queryHelpers";
 
 export function useRaceAnalyticsRounds(year) {
   return useQuery({
@@ -19,7 +21,13 @@ export function useQualifyingMeta(
     queryFn: ({ signal }) =>
       raceAnalyticsService.getQualifyingMeta(year, roundNo, sortDir, signal),
     enabled: Boolean(enabled && roundNo),
-    placeholderData: keepPreviousData,
+    placeholderData: keepIfSameKey(
+      "v2",
+      "race-analytics",
+      "qualifying-meta",
+      year,
+      roundNo
+    ),
   });
 }
 
@@ -50,23 +58,61 @@ export function useQualifyingComparison(
 }
 
 export function useTyreStrategy(year, roundNo, session = "R", enabled = true) {
-  return useQuery({
+  const queryClient = useQueryClient();
+  const query = useQuery({
     queryKey: ["v2", "race-analytics", "tyre-strategy", year, roundNo, session],
     queryFn: ({ signal }) =>
       raceAnalyticsService.getTyreStrategy(year, roundNo, session, signal),
     enabled: Boolean(enabled && roundNo),
-    placeholderData: keepPreviousData,
   });
+
+  // Warm sibling sessions (e.g. Sprint) in background for instant dropdown switching
+  const availableKey = (query.data?.available_sessions || [])
+    .map((s) => s.value)
+    .join(",");
+
+  useEffect(() => {
+    if (!enabled || !roundNo || !availableKey) return;
+    const sessions = availableKey.split(",").filter((s) => s && s !== session);
+    sessions.forEach((sess) => {
+      queryClient.prefetchQuery({
+        queryKey: ["v2", "race-analytics", "tyre-strategy", year, roundNo, sess],
+        queryFn: ({ signal }) =>
+          raceAnalyticsService.getTyreStrategy(year, roundNo, sess, signal),
+      });
+    });
+  }, [enabled, year, roundNo, session, availableKey, queryClient]);
+
+  return query;
 }
 
 export function useLaptimeRecords(year, roundNo, session = "R", enabled = true) {
-  return useQuery({
+  const queryClient = useQueryClient();
+  const query = useQuery({
     queryKey: ["v2", "race-analytics", "laptime-records", year, roundNo, session],
     queryFn: ({ signal }) =>
       raceAnalyticsService.getLaptimeRecords(year, roundNo, session, signal),
     enabled: Boolean(enabled && roundNo),
-    placeholderData: keepPreviousData,
   });
+
+  // Warm sibling sessions (Q, FP1, FP2, FP3, S, SQ) in background for instant filter switching
+  const availableKey = (query.data?.available_sessions || [])
+    .map((s) => s.value)
+    .join(",");
+
+  useEffect(() => {
+    if (!enabled || !roundNo || !availableKey) return;
+    const sessions = availableKey.split(",").filter((s) => s && s !== session);
+    sessions.forEach((sess) => {
+      queryClient.prefetchQuery({
+        queryKey: ["v2", "race-analytics", "laptime-records", year, roundNo, sess],
+        queryFn: ({ signal }) =>
+          raceAnalyticsService.getLaptimeRecords(year, roundNo, sess, signal),
+      });
+    });
+  }, [enabled, year, roundNo, session, availableKey, queryClient]);
+
+  return query;
 }
 
 export function useLapChart(year, roundNo, enabled = true) {

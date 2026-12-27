@@ -319,6 +319,7 @@ export default function RaceAnalyticsPage() {
           {activeTab === "stints" && (hasFastF1 || loadingRounds) && (
             <TyreStrategyTab
               season={season}
+              selectedRound={selectedRound}
               stintSession={stintSession}
               onChangeStintSession={setStintSession}
               loadingStints={loadingStints}
@@ -329,6 +330,7 @@ export default function RaceAnalyticsPage() {
           {activeTab === "sectors" && (hasFastF1 || loadingRounds) && (
             <LaptimeRecordsTab
               season={season}
+              selectedRound={selectedRound}
               sectorSession={sectorSession}
               onChangeSectorSession={setSectorSession}
               loadingSectors={loadingSectors}

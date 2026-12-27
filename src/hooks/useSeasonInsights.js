@@ -1,5 +1,6 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { seasonInsightsService } from "../services/seasonInsightsService";
+import { keepIfSameKey } from "./queryHelpers";
 
 export function useTeammateH2H(year, enabled = true) {
   return useQuery({
@@ -35,7 +36,13 @@ export function useSeasonInsightsTable(
         signal
       ),
     enabled: Boolean(enabled && metric),
-    placeholderData: keepPreviousData,
+    placeholderData: keepIfSameKey(
+      "v2",
+      "season-insights",
+      "table",
+      metric,
+      year
+    ),
   });
 }
 

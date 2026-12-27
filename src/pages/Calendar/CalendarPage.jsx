@@ -6,7 +6,7 @@ import {
   useCalendarRoundDetail,
 } from "../../hooks/useCalendar";
 import EmptyState from "../../components/common/EmptyState";
-import { CalendarSplitSkeleton } from "../../components/common/Skeleton";
+import { CalendarSplitSkeleton, ChartSkeleton } from "../../components/common/Skeleton";
 import CalendarRoundList from "../../components/Calendar/CalendarRoundList";
 import CalendarRoundDetail from "../../components/Calendar/CalendarRoundDetail";
 import { getCircuitTrackMap } from "../../utils/f1Assets";
@@ -31,7 +31,7 @@ export default function CalendarPage() {
   }, [season, roundsResp?.default_round]);
 
   const activeRoundNo = selectedRound || roundsResp?.default_round || races[0]?.round;
-  const { data: activeRace } = useCalendarRoundDetail(
+  const { data: activeRace, isLoading: loadingDetail } = useCalendarRoundDetail(
     season,
     activeRoundNo,
     timezone
@@ -116,16 +116,22 @@ export default function CalendarPage() {
             onSelectRound={setSelectedRound}
           />
 
-          <CalendarRoundDetail
-            season={season}
-            activeRace={activeRace}
-            onOpenWeekendHub={(round) =>
-              navigate(`/weekend-hub?round=${round}`)
-            }
-            onOpenRaceAnalytics={(round) =>
-              navigate(`/race-analytics?round=${round}`)
-            }
-          />
+          {loadingDetail ? (
+            <div className="cal-split-right">
+              <ChartSkeleton />
+            </div>
+          ) : (
+            <CalendarRoundDetail
+              season={season}
+              activeRace={activeRace}
+              onOpenWeekendHub={(round) =>
+                navigate(`/weekend-hub?round=${round}`)
+              }
+              onOpenRaceAnalytics={(round) =>
+                navigate(`/race-analytics?round=${round}`)
+              }
+            />
+          )}
         </div>
       ) : (
         <EmptyState>No races found for season {season}.</EmptyState>

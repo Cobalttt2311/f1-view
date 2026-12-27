@@ -1,5 +1,6 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { hallOfFameService } from "../services/hallOfFameService";
+import { keepIfSameKey } from "./queryHelpers";
 
 export function useHallOfFameCards(enabled = true) {
   return useQuery({
@@ -37,6 +38,12 @@ export function useHallOfFameRecordsTable(
     queryFn: ({ signal }) =>
       hallOfFameService.getRecordsTable(metric, year, sortBy, sortDir, signal),
     enabled: Boolean(enabled && metric),
-    placeholderData: keepPreviousData,
+    placeholderData: keepIfSameKey(
+      "v2",
+      "hall-of-fame",
+      "records",
+      metric,
+      year
+    ),
   });
 }

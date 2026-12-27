@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import F1Select from "../common/F1Select";
 import EmptyState from "../common/EmptyState";
 import { ChartSkeleton } from "../common/Skeleton";
@@ -7,6 +7,7 @@ import { getTeamLogo } from "../../utils/f1Assets";
 
 export default function LaptimeRecordsTab({
   season,
+  selectedRound,
   sectorSession,
   onChangeSectorSession,
   loadingSectors,
@@ -14,7 +15,27 @@ export default function LaptimeRecordsTab({
   lapChartFilter,
   onChangeLapChartFilter,
 }) {
-  const availableSessions = lapData?.available_sessions || [];
+  const [cachedSessions, setCachedSessions] = useState([]);
+
+  useEffect(() => {
+    setCachedSessions([]);
+  }, [season, selectedRound]);
+
+  useEffect(() => {
+    if (Array.isArray(lapData?.available_sessions) && lapData.available_sessions.length > 0) {
+      setCachedSessions(lapData.available_sessions);
+    }
+  }, [lapData?.available_sessions]);
+
+  const availableSessions =
+    lapData?.available_sessions?.length > 0
+      ? lapData.available_sessions
+      : cachedSessions;
+  const activeSelectValue = availableSessions.some(
+    (s) => s.value === sectorSession
+  )
+    ? sectorSession
+    : lapData?.active_session || sectorSession;
   const drivers = lapData?.drivers || [];
   const maxLap = lapData?.max_lap || 0;
 
@@ -27,7 +48,7 @@ export default function LaptimeRecordsTab({
             <div className="f1-stint-session-dropdown">
               <F1Select
                 id="telemetry-sector-session-select"
-                value={lapData?.active_session || sectorSession}
+                value={activeSelectValue}
                 onChange={onChangeSectorSession}
                 options={availableSessions}
               />

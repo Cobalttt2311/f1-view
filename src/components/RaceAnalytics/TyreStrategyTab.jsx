@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import F1Select from "../common/F1Select";
 import EmptyState from "../common/EmptyState";
 import { TablePanelSkeleton } from "../common/Skeleton";
@@ -7,13 +7,34 @@ import { getFloatingTooltipStyle } from "../../utils/raceAnalyticsHelpers";
 
 export default function TyreStrategyTab({
   season,
+  selectedRound,
   stintSession,
   onChangeStintSession,
   loadingStints,
   strategy,
 }) {
   const [hoveredStint, setHoveredStint] = useState(null);
-  const availableSessions = strategy?.available_sessions || [];
+  const [cachedSessions, setCachedSessions] = useState([]);
+
+  useEffect(() => {
+    setCachedSessions([]);
+  }, [season, selectedRound]);
+
+  useEffect(() => {
+    if (Array.isArray(strategy?.available_sessions) && strategy.available_sessions.length > 0) {
+      setCachedSessions(strategy.available_sessions);
+    }
+  }, [strategy?.available_sessions]);
+
+  const availableSessions =
+    strategy?.available_sessions?.length > 0
+      ? strategy.available_sessions
+      : cachedSessions;
+  const activeSelectValue = availableSessions.some(
+    (s) => s.value === stintSession
+  )
+    ? stintSession
+    : strategy?.active_session || stintSession;
   const drivers = strategy?.drivers || [];
   const axisTicks = strategy?.axis_ticks || [];
   const gridLines = strategy?.grid_lines || [];
@@ -27,7 +48,7 @@ export default function TyreStrategyTab({
           <div className="f1-stint-session-dropdown">
             <F1Select
               id="telemetry-stint-session-select"
-              value={strategy?.active_session || stintSession}
+              value={activeSelectValue}
               onChange={onChangeStintSession}
               options={availableSessions}
             />
