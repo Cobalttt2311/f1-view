@@ -21,13 +21,12 @@ const SIDEBAR_MENU = [
   },
   {
     type: "accordion",
-    id: "telemetry",
+    id: "race-analytics",
     icon: "fa-solid fa-flag-checkered",
-    label: "Race Telemetry",
+    label: "Race Analytics",
     children: [
       { to: "/weekend-hub", icon: "fa-solid fa-gauge-high", label: "Weekend Hub" },
-      { to: "/lap-chart", icon: "fa-solid fa-chart-line", label: "Lap Chart" },
-      { to: "/telemetry", icon: "fa-solid fa-wave-square", label: "Telemetry" },
+      { to: "/race-analytics", icon: "fa-solid fa-wave-square", label: "Race Analytics" },
     ],
   },
   {
@@ -43,10 +42,17 @@ const SIDEBAR_MENU = [
   },
   {
     type: "link",
-    id: "analytics",
-    to: "/analytics",
+    id: "season-insights",
+    to: "/season-insights",
     icon: "fa-solid fa-sliders",
-    label: "Analytics",
+    label: "Season Insights",
+  },
+  {
+    type: "link",
+    id: "hall-of-fame",
+    to: "/hall-of-fame",
+    icon: "fa-solid fa-crown",
+    label: "Hall of Fame",
   },
 ];
 

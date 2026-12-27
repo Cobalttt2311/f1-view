@@ -1,19 +1,27 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import Header from "./components/layout/Header";
+import { ChartSkeleton } from "./components/common/Skeleton";
 
-// 11 Core Pages
-import DashboardPage from "./pages/Dashboard/DashboardPage";
-import CalendarPage from "./pages/Calendar/CalendarPage";
-import PracticesPage from "./pages/Practices/PracticesPage";
-import SprintsPage from "./pages/Sprints/SprintsPage";
-import StandingsPage from "./pages/Standings/StandingsPage";
-import WeekendHubPage from "./pages/WeekendHub/WeekendHubPage";
-import DriversPage from "./pages/Drivers/DriversPage";
-import ConstructorsPage from "./pages/Constructors/ConstructorsPage";
-import CircuitsPage from "./pages/Circuits/CircuitsPage";
-import AnalyticsPage from "./pages/Analytics/AnalyticsPage";
-import TelemetryPage from "./pages/Telemetry/TelemetryPage";
+// Route-level code splitting for faster initial Dashboard load
+const DashboardPage = lazy(() => import("./pages/Dashboard/DashboardPage"));
+const CalendarPage = lazy(() => import("./pages/Calendar/CalendarPage"));
+const PracticesPage = lazy(() => import("./pages/Practices/PracticesPage"));
+const SprintsPage = lazy(() => import("./pages/Sprints/SprintsPage"));
+const StandingsPage = lazy(() => import("./pages/Standings/StandingsPage"));
+const WeekendHubPage = lazy(() => import("./pages/WeekendHub/WeekendHubPage"));
+const DriversPage = lazy(() => import("./pages/Drivers/DriversPage"));
+const ConstructorsPage = lazy(() =>
+  import("./pages/Constructors/ConstructorsPage")
+);
+const CircuitsPage = lazy(() => import("./pages/Circuits/CircuitsPage"));
+const SeasonInsightsPage = lazy(() =>
+  import("./pages/SeasonInsights/SeasonInsightsPage")
+);
+const HallOfFamePage = lazy(() => import("./pages/HallOfFame/HallOfFamePage"));
+const RaceAnalyticsPage = lazy(() =>
+  import("./pages/RaceAnalytics/RaceAnalyticsPage")
+);
 
 class ViewErrorBoundary extends React.Component {
   constructor(props) {
@@ -36,9 +44,11 @@ class ViewErrorBoundary extends React.Component {
       return (
         <div className="f1-empty-state" style={{ marginTop: "24px" }}>
           <h3 style={{ color: "#ffffff", fontSize: "18px" }}>
-            Unable to render telemetry view
+            Unable to render view
           </h3>
-          <p>{this.state.error?.message || "Unexpected data format received."}</p>
+          <p>
+            {this.state.error?.message || "Unexpected data format received."}
+          </p>
           <button
             type="button"
             className="f1-btn-primary mt-2"
@@ -62,54 +72,50 @@ export default function App() {
       <div className="f1-app-container">
         <main className="f1-main-content">
           <ViewErrorBoundary resetKey={location.pathname}>
-            <Routes>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/calendar" element={<CalendarPage />} />
-              <Route path="/practices" element={<PracticesPage />} />
-              <Route path="/sprints" element={<SprintsPage />} />
-              <Route path="/standings" element={<StandingsPage />} />
-              <Route path="/weekend-hub" element={<WeekendHubPage />} />
-              <Route
-                path="/lap-chart"
-                element={<Navigate to="/race-analytics" replace />}
-              />
-              <Route
-                path="/drivers"
-                element={<DriversPage mode="grid" />}
-              />
-              <Route
-                path="/drivers-directory"
-                element={<DriversPage mode="archive" />}
-              />
-              <Route
-                path="/constructors"
-                element={<ConstructorsPage mode="grid" />}
-              />
-              <Route
-                path="/constructors-directory"
-                element={<ConstructorsPage mode="archive" />}
-              />
-              <Route path="/circuits" element={<CircuitsPage />} />
-              <Route
-                path="/season-insights"
-                element={<AnalyticsPage mode="season" />}
-              />
-              <Route
-                path="/hall-of-fame"
-                element={<AnalyticsPage mode="hall-of-fame" />}
-              />
-              <Route
-                path="/analytics"
-                element={<Navigate to="/season-insights" replace />}
-              />
-              <Route path="/race-analytics" element={<TelemetryPage />} />
-              <Route
-                path="/telemetry"
-                element={<Navigate to="/race-analytics" replace />}
-              />
-              <Route path="*" element={<Navigate to="/dashboard" replace />} />
-            </Routes>
+            <Suspense fallback={<ChartSkeleton />}>
+              <Routes>
+                <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/calendar" element={<CalendarPage />} />
+                <Route path="/practices" element={<PracticesPage />} />
+                <Route path="/sprints" element={<SprintsPage />} />
+                <Route path="/standings" element={<StandingsPage />} />
+                <Route path="/weekend-hub" element={<WeekendHubPage />} />
+                <Route
+                  path="/lap-chart"
+                  element={<Navigate to="/race-analytics" replace />}
+                />
+                <Route path="/drivers" element={<DriversPage mode="grid" />} />
+                <Route
+                  path="/drivers-directory"
+                  element={<DriversPage mode="archive" />}
+                />
+                <Route
+                  path="/constructors"
+                  element={<ConstructorsPage mode="grid" />}
+                />
+                <Route
+                  path="/constructors-directory"
+                  element={<ConstructorsPage mode="archive" />}
+                />
+                <Route path="/circuits" element={<CircuitsPage />} />
+                <Route
+                  path="/season-insights"
+                  element={<SeasonInsightsPage />}
+                />
+                <Route path="/hall-of-fame" element={<HallOfFamePage />} />
+                <Route
+                  path="/analytics"
+                  element={<Navigate to="/season-insights" replace />}
+                />
+                <Route path="/race-analytics" element={<RaceAnalyticsPage />} />
+                <Route
+                  path="/telemetry"
+                  element={<Navigate to="/race-analytics" replace />}
+                />
+                <Route path="*" element={<Navigate to="/dashboard" replace />} />
+              </Routes>
+            </Suspense>
           </ViewErrorBoundary>
         </main>
       </div>

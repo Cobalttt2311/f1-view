@@ -1,22 +1,17 @@
-import React, { createContext, useContext, useState } from "react";
-
-const TimezoneContext = createContext();
+import { useAppStore } from "../stores/useAppStore";
 
 export function TimezoneProvider({ children }) {
-  const [timezone, setTimezone] = useState("WIB"); // 'WIB' atau 'UTC'
+  return children;
+}
+
+export function useTimezone() {
+  const timezone = useAppStore((s) => s.timezone);
+  const setTimezone = useAppStore((s) => s.setTimezone);
 
   const formatSessionTime = (utcTimeStr, wibTimeStr) => {
     if (timezone === "UTC") return utcTimeStr || "-";
     return wibTimeStr || "-";
   };
 
-  return (
-    <TimezoneContext.Provider
-      value={{ timezone, setTimezone, formatSessionTime }}
-    >
-      {children}
-    </TimezoneContext.Provider>
-  );
+  return { timezone, setTimezone, formatSessionTime };
 }
-
-export const useTimezone = () => useContext(TimezoneContext);

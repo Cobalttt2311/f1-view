@@ -1,5 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -11,15 +10,15 @@ import {
   Legend,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
-import { useSeason } from "../../context/SeasonContext";
-import { F1Api, toArray } from "../../api/client";
+import { useAppStore } from "../../stores/useAppStore";
 import { getTeamLogo } from "../../utils/f1Assets";
 import {
   getDriverCode,
   getDriverColor,
   getTeamShortCode,
 } from "../../utils/teamColors";
-import DriverBadge from "../common/DriverBadge";
+import DriverFilterDropdown from "../common/DriverFilterDropdown";
+import EmptyState from "../common/EmptyState";
 
 ChartJS.register(
   CategoryScale,
@@ -36,36 +35,15 @@ function formatPointsValue(val) {
   return Number.isInteger(val) ? String(val) : val.toFixed(1);
 }
 
-export default function PointsProgressionChart({ rawData }) {
-  const { season } = useSeason();
+export default function PointsProgressionChart({ rawData, standingsData = [] }) {
+  const season = useAppStore((s) => s.season);
   const [matrixMode, setMatrixMode] = useState("round"); // "round" | "cumulative"
   const [selectedDrivers, setSelectedDrivers] = useState(null); // null = top 8 in chart, all in matrix
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const filterRef = useRef(null);
-
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (filterRef.current && !filterRef.current.contains(e.target)) {
-        setIsFilterOpen(false);
-      }
-    }
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
-  }, []);
 
   // Reset driver selection when season changes
   useEffect(() => {
     setSelectedDrivers(null);
   }, [season]);
-
-  // Fetch season driver standings to guarantee exact team_name & driver_code for every driver
-  const { data: standingsData = [] } = useQuery({
-    queryKey: ["driverStandings", season],
-    queryFn: async () => {
-      const res = await F1Api.getDriverStandingsByYear(season);
-      return toArray(res);
-    },
-  });
 
   const chartData = useMemo(() => {
     if (!rawData || !Array.isArray(rawData) || rawData.length === 0)
@@ -192,9 +170,7 @@ export default function PointsProgressionChart({ rawData }) {
 
   if (!chartData) {
     return (
-      <div className="f1-empty-state">
-        No cumulative points progression available.
-      </div>
+      <EmptyState>No cumulative points progression available.</EmptyState>
     );
   }
 
@@ -333,74 +309,24 @@ export default function PointsProgressionChart({ rawData }) {
       {/* 1. FILTER & PRESET CONTROL BAR */}
       <div className="f1-chart-controls-bar">
         <div className="f1-chart-controls-left">
-          <div
-            ref={filterRef}
-            className={`driver-filter-dropdown-container ${isFilterOpen ? "active" : ""}`}
-          >
-            <button
-              type="button"
-              className="f1-select driver-filter-btn"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsFilterOpen((prev) => !prev);
-              }}
-            >
-              <span className="driver-filter-btn-left">
-                <span>Drivers ({filterLabel})</span>
-              </span>
-              <i
-                className="fa-solid fa-chevron-down"
-                style={{ fontSize: "10px", marginLeft: "6px" }}
-              ></i>
-            </button>
-
-            <div
-              className={`driver-filter-menu ${isFilterOpen ? "active" : ""}`}
-              style={{ display: isFilterOpen ? "block" : "none" }}
-            >
-              <div className="filter-menu-header">
-                <span>FILTER DRIVERS</span>
-                <div className="filter-actions">
-                  <button
-                    type="button"
-                    className="btn-text-action"
-                    onClick={() => applyPreset("all")}
-                  >
-                    All
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-text-action"
-                    onClick={() => applyPreset("none")}
-                  >
-                    Clear
-                  </button>
-                </div>
-              </div>
-              <div className="filter-checkbox-list">
-                {chartData.driverNames.map((name, idx) => {
-                  const info = chartData.driversMap[name];
-                  return (
-                    <label key={name} className="filter-checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={chartData.isDriverActive(name, idx)}
-                        onChange={() => toggleDriver(name)}
-                      />
-                      <DriverBadge
-                        name={name}
-                        label={(info?.lastName || name).toUpperCase()}
-                        code={info?.code}
-                        team={info?.team}
-                        season={season}
-                        size={22}
-                      />
-                    </label>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+          <DriverFilterDropdown
+            items={chartData.driverNames.map((name, idx) => {
+              const info = chartData.driversMap[name];
+              return {
+                key: name,
+                name,
+                label: (info?.lastName || name).toUpperCase(),
+                code: info?.code,
+                team: info?.team,
+                checked: chartData.isDriverActive(name, idx),
+              };
+            })}
+            filterLabel={filterLabel}
+            season={season}
+            onToggle={(item) => toggleDriver(item.key)}
+            onSelectAll={() => applyPreset("all")}
+            onClearAll={() => applyPreset("none")}
+          />
 
           <div className="f1-chart-quick-presets">
             <button
@@ -517,9 +443,9 @@ export default function PointsProgressionChart({ rawData }) {
         </div>
 
         {visibleMatrixDrivers.length === 0 ? (
-          <div className="f1-empty-state">
+          <EmptyState>
             No drivers selected. Use the driver filter above to display rows.
-          </div>
+          </EmptyState>
         ) : (
           <div className="f1-points-matrix-wrap">
             <div className="f1-points-matrix-scroll">

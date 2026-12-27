@@ -1,15 +1,11 @@
-import React, { createContext, useContext, useState } from "react";
-
-const SeasonContext = createContext();
+import { useAppStore } from "../stores/useAppStore";
 
 export function SeasonProvider({ children }) {
-  const [season, setSeason] = useState(2026);
-
-  return (
-    <SeasonContext.Provider value={{ season, setSeason }}>
-      {children}
-    </SeasonContext.Provider>
-  );
+  return children;
 }
 
-export const useSeason = () => useContext(SeasonContext);
+export function useSeason() {
+  const season = useAppStore((s) => s.season);
+  const setSeason = useAppStore((s) => s.setSeason);
+  return { season, setSeason };
+}

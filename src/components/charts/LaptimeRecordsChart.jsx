@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { useMemo } from "react";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -12,7 +12,7 @@ import {
 import { Line } from "react-chartjs-2";
 import { getTeamLogo } from "../../utils/f1Assets";
 import { getDriverColor } from "../../utils/teamColors";
-import DriverBadge from "../common/DriverBadge";
+import DriverFilterDropdown from "../common/DriverFilterDropdown";
 
 ChartJS.register(
   CategoryScale,
@@ -56,18 +56,6 @@ export default function LaptimeRecordsChart({
   selectedDrivers,
   onChangeSelectedDrivers,
 }) {
-  const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const filterRef = useRef(null);
-
-  useEffect(() => {
-    function handleClickOutside(e) {
-      if (filterRef.current && !filterRef.current.contains(e.target)) {
-        setIsFilterOpen(false);
-      }
-    }
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
-  }, []);
 
   const chartData = useMemo(() => {
     if (!Array.isArray(drivers) || drivers.length === 0 || maxLap <= 0) {
@@ -88,9 +76,11 @@ export default function LaptimeRecordsChart({
       const color = getDriverColor(drv.driver_code, drv.team_name, season);
       const nameParts = String(drv.driver_name || drv.driver_code).trim().split(/\s+/);
       const lastName = (nameParts[nameParts.length - 1] || drv.driver_code).toUpperCase();
-      const bestStr = Number.isFinite(drv.bestSec)
-        ? formatSecToMinuteStr(drv.bestSec)
-        : "-";
+      const bestVal = drv.best_sec ?? drv.bestSec;
+      const bestStr =
+        bestVal != null && Number.isFinite(Number(bestVal))
+          ? formatSecToMinuteStr(bestVal)
+          : "-";
 
       return {
         ...drv,
@@ -107,7 +97,7 @@ export default function LaptimeRecordsChart({
       lastName: d.lastName,
       driverName: d.driver_name || d.driver_code,
       data: lapLabels.map((_, i) => {
-        const cell = d.laps?.[i + 1];
+        const cell = d.laps?.[String(i + 1)] || d.laps?.[i + 1];
         if (!cell || cell.sec == null || cell.sec <= 0) return null;
         return Number(cell.sec);
       }),
@@ -274,71 +264,21 @@ export default function LaptimeRecordsChart({
         {/* 1. FILTER & PRESET CONTROL BAR */}
         <div className="f1-chart-controls-bar">
           <div className="f1-chart-controls-left">
-            <div
-              ref={filterRef}
-              className={`driver-filter-dropdown-container ${isFilterOpen ? "active" : ""}`}
-            >
-              <button
-                type="button"
-                className="f1-select driver-filter-btn"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsFilterOpen((prev) => !prev);
-                }}
-              >
-                <span className="driver-filter-btn-left">
-                  <span>Drivers ({filterLabel})</span>
-                </span>
-                <i
-                  className="fa-solid fa-chevron-down"
-                  style={{ fontSize: "10px", marginLeft: "6px" }}
-                ></i>
-              </button>
-
-              <div
-                className={`driver-filter-menu ${isFilterOpen ? "active" : ""}`}
-                style={{ display: isFilterOpen ? "block" : "none" }}
-              >
-                <div className="filter-menu-header">
-                  <span>FILTER DRIVERS</span>
-                  <div className="filter-actions">
-                    <button
-                      type="button"
-                      className="btn-text-action"
-                      onClick={() => applyPreset("all")}
-                    >
-                      All
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-text-action"
-                      onClick={() => applyPreset("none")}
-                    >
-                      Clear
-                    </button>
-                  </div>
-                </div>
-                <div className="filter-checkbox-list">
-                  {chartData.enrichedDrivers.map((d, idx) => (
-                    <label key={d.driver_code} className="filter-checkbox-item">
-                      <input
-                        type="checkbox"
-                        checked={d.active}
-                        onChange={() => toggleDriver(d.driver_code, idx)}
-                      />
-                      <DriverBadge
-                        name={d.driver_name || d.driver_code}
-                        label={d.lastName}
-                        code={d.driver_code}
-                        team={d.team_name}
-                        season={season}
-                        size={22}
-                      />
-                    </label>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <DriverFilterDropdown
+              items={chartData.enrichedDrivers.map((d) => ({
+                key: d.driver_code,
+                name: d.driver_name || d.driver_code,
+                label: d.lastName,
+                code: d.driver_code,
+                team: d.team_name,
+                checked: d.active,
+              }))}
+              filterLabel={filterLabel}
+              season={season}
+              onToggle={(item, idx) => toggleDriver(item.key, idx)}
+              onSelectAll={() => applyPreset("all")}
+              onClearAll={() => applyPreset("none")}
+            />
 
             <div className="f1-chart-quick-presets">
               <button

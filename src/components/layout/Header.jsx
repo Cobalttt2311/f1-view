@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { useTimezone } from "../../context/TimezoneContext";
-import { F1Api } from "../../api/client";
+import { useAppStore } from "../../stores/useAppStore";
+import { useLastSync } from "../../hooks/useSystem";
 import { NAME } from "../../utils/helper";
 import CustomSeasonDropdown from "./CustomSeasonDropdown";
 
@@ -31,17 +30,16 @@ const DRAWER_LINKS = [
 ];
 
 export default function Header() {
-  const { timezone, setTimezone } = useTimezone();
+  const timezone = useAppStore((s) => s.timezone);
+  const setTimezone = useAppStore((s) => s.setTimezone);
   const [showSyncPopover, setShowSyncPopover] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const location = useLocation();
 
-  // Close drawer automatically on route change
   useEffect(() => {
     setIsDrawerOpen(false);
   }, [location.pathname]);
 
-  // Close drawer on Escape key
   useEffect(() => {
     const onKey = (e) => {
       if (e.key === "Escape") setIsDrawerOpen(false);
@@ -50,23 +48,16 @@ export default function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Fetch Last Database Sync Metadata
-  const { data: syncMeta } = useQuery({
-    queryKey: ["lastSync"],
-    queryFn: async () => {
-      const res = await F1Api.getLastSync();
-      return res?.data || res;
-    },
-  });
+  const { data: syncMeta } = useLastSync();
 
   const lastSyncStr =
     timezone === "WIB"
       ? syncMeta?.last_synced_at_wib ||
-      syncMeta?.last_synced_at_utc ||
-      "Up to date"
+        syncMeta?.last_synced_at_utc ||
+        "Up to date"
       : syncMeta?.last_synced_at_utc ||
-      syncMeta?.last_synced_at_wib ||
-      "Up to date";
+        syncMeta?.last_synced_at_wib ||
+        "Up to date";
 
   const lastSyncDateMatch = String(lastSyncStr || "").match(/\d{4}-\d{2}-\d{2}/);
   const lastSyncDateStr = lastSyncDateMatch ? lastSyncDateMatch[0] : lastSyncStr;
@@ -87,7 +78,6 @@ export default function Header() {
             </div>
           </Link>
 
-          {/* Minimalist Horizontal Top Navigation Bar */}
           <nav className="f1-top-nav" aria-label="Primary Navigation">
             {PRIMARY_TOP_LINKS.map((item) => (
               <NavLink
@@ -103,9 +93,7 @@ export default function Header() {
           </nav>
         </div>
 
-        {/* Right: Precision Control Cluster + Slide-Over Drawer Toggle */}
         <div className="header-controls">
-          {/* 1. Sync Status Pill */}
           <div
             className={`header-ctrl-pill sync-pill ${showSyncPopover ? "active" : ""}`}
             id="last-update-container"
@@ -123,7 +111,6 @@ export default function Header() {
               {lastSyncDateStr}
             </span>
 
-            {/* Hover Details Popover */}
             <div
               className="sync-details-popover"
               id="sync-details-popover"
@@ -153,10 +140,8 @@ export default function Header() {
             </div>
           </div>
 
-          {/* 2. Season Dropdown Pill */}
           <CustomSeasonDropdown />
 
-          {/* 3. Segmented Timezone Switcher [WIB | UTC] */}
           <div
             className="header-ctrl-pill tz-segmented-pill"
             role="group"
@@ -183,7 +168,6 @@ export default function Header() {
             </button>
           </div>
 
-          {/* 4. Right Drawer Toggle Button (≡) */}
           <button
             id="nav-drawer-toggle-btn"
             type="button"
@@ -197,7 +181,6 @@ export default function Header() {
         </div>
       </header>
 
-      {/* Right Slide-Over Navigation Drawer */}
       {isDrawerOpen && (
         <div
           className="f1-drawer-backdrop"

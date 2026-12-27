@@ -1,23 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useSeason } from "../../context/SeasonContext";
-import { F1Api, toArray } from "../../api/client";
+import { useAppStore } from "../../stores/useAppStore";
+import { useSeasons } from "../../hooks/useSystem";
 
 export default function CustomSeasonDropdown() {
-  const { season, setSeason } = useSeason();
+  const season = useAppStore((s) => s.season);
+  const setSeason = useAppStore((s) => s.setSeason);
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef(null);
 
-  const { data: seasons = [] } = useQuery({
-    queryKey: ["seasons"],
-    queryFn: async () => {
-      const res = await F1Api.getSeasons();
-      const list = toArray(res);
-      return list.length > 0
-        ? list
-        : Array.from({ length: 77 }, (_, i) => ({ year: 2026 - i }));
-    },
-  });
+  const { data: seasons = [] } = useSeasons();
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -50,7 +41,6 @@ export default function CustomSeasonDropdown() {
         className={`fa-solid fa-chevron-down season-chevron ${isOpen ? "open" : ""}`}
       ></i>
 
-      {/* Scrollable Season Dropdown Menu (Clean numbers without F1 tags or checkmarks) */}
       <div className="custom-season-menu" id="custom-season-menu">
         <div className="season-options-list" id="season-options-list">
           {seasons.map((s) => {
