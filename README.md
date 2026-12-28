@@ -4,9 +4,15 @@
   <img src="public/assets/common/logo.png" alt="Tifosi F1 Logo" width="150" style="max-width: 100%; height: auto;"/>
 </p>
 
-**Tifosi** is a modern Formula 1 analytics web application built with **React 19**, **Vite 8**, **TanStack Query v5**, **Zustand**, and **Chart.js**. It consumes lean, server-computed `/api/v2` BFF endpoints from **`f1-api`** so the frontend stays ultra-fast and purely presentational.
+**Tifosi** is a modern Formula 1 analytics web application built with **React 19**, **Vite 8**, **TanStack Query v5**, **Zustand**, and **Chart.js**. It consumes optimized, server-computed `/api/v2` endpoints from **`f1-api`** so the frontend stays fast and purely presentational.
 
-🌐 **Live Web App**: [https://f1-view-nine.vercel.app/dashboard](https://f1-view-nine.vercel.app/dashboard)
+---
+
+## 🌐 Live Demo (Production)
+
+- **Live Web App:** [https://f1-view-nine.vercel.app/dashboard](https://f1-view-nine.vercel.app/dashboard)
+- **Production API Docs (Swagger):** [https://f1-api-neon.vercel.app/docs](https://f1-api-neon.vercel.app/docs)
+- **Production API Base URL:** `https://f1-api-neon.vercel.app/api/v2`
 
 ---
 
@@ -14,15 +20,15 @@
 
 | Component | Repository / Link | Description |
 | :--- | :--- | :--- |
-| **Frontend Web App (This Repo)** | [`f1-view`](https://github.com/Cobalttt2311/f1-view) | Thin React 19 SPA with route code-splitting, TanStack Query, Zustand, and modular domain components |
-| **Backend REST API** | [`f1-api`](https://github.com/Cobalttt2311/f1-api) | FastAPI `/api/v2` lean BFF + Interface CSR + server-side search/sort/pagination/compute + TTL Cache |
+| **Frontend Web App (This Repo)** | [`f1-view`](https://github.com/Cobalttt2311/f1-view) | React 19 SPA with route code-splitting, TanStack Query, Zustand, and modular domain components |
+| **Backend REST API** | [`f1-api`](https://github.com/Cobalttt2311/f1-api) | FastAPI `/api/v2` + Interface CSR + server-side search/sort/pagination/compute + TTL Cache |
 | **Data Pipeline (ETL)** | [`f1-race-data`](https://github.com/Cobalttt2311/f1-race-data) | Automated Ergast/Kaggle + FastF1 ingestion into PostgreSQL |
 
 ---
 
 ## 🌟 Core Views & Capabilities
 
-- **Dashboard**: Upcoming/live Grand Prix hero spotlight with flip countdown, Top 3 Drivers + P1 Constructor cards, lean Season Grand Prix Schedule, and Top 5 Standings.
+- **Dashboard**: Upcoming/live Grand Prix hero spotlight with flip countdown, Top 3 Drivers + P1 Constructor cards, Season Grand Prix Schedule, and Top 5 Standings.
 - **Race Calendar**: Split-pane GP calendar with live next-session countdown, circuit SVG/photo switcher, and server-formatted session schedules in **WIB (UTC+7)** or **UTC**.
 - **Weekend Hub**: Full Grand Prix tabs (Race Results, Starting Grid, Qualifying, Sprint Qualifying, Sprint Results, Pit Stops, and Free Practice 1–3 for 2026+ seasons) with server-side column sorting.
 - **Race Analytics (Telemetry)**:
@@ -31,7 +37,7 @@
   - **Tyre Strategy**: Broadcast stint timeline with Pirelli compound icons and floating tooltips.
   - **Laptime Records**: Chart.js lap progression chart + lap-by-lap matrix table with purple/green/yellow highlights.
 - **Championship Standings**: Top 3 Drivers & Constructors podium cards + server-sorted standings tables.
-- **Drivers, Constructors & Circuits**: Season editorial cards, all-time directories with server-side debounced search, sorting, pagination (with next-page prefetching), and obsidian dossier modals.
+- **Drivers, Constructors & Circuits**: Season editorial cards, all-time directories with server-side debounced search, sorting, pagination (with next-page prefetching), and detail modals.
 - **Season Insights & Hall of Fame**: Teammate H2H faceoff cards, Rolling Form & Points Trajectory charts + matrix, historical records tables, and on-demand World Champions biographies.
 
 ---
@@ -48,7 +54,7 @@ f1-view/src/
 ├── stores/                # Zustand stores (useAppStore, useRaceAnalyticsStore)
 ├── services/              # Domain API clients targeting /api/v2 (with AbortSignal)
 ├── hooks/                 # Custom TanStack Query hooks, useDebouncedValue, useServerSort
-├── pages/                 # Thin route-level page orchestrators (12 pages, lazy-loaded)
+├── pages/                 # Route-level page orchestrators (12 pages, lazy-loaded)
 │   ├── Calendar/
 │   ├── Circuits/
 │   ├── Constructors/
