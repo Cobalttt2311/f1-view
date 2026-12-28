@@ -8621,3 +8621,74 @@ table .team-logo-circle {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* External scrollable Chart.js tooltip (prevents canvas clipping on mobile & All-drivers view) */
+.f1-chartjs-ext-tooltip {
+  position: fixed;
+  z-index: 9999;
+  min-width: 170px;
+  max-width: min(260px, calc(100vw - 20px));
+  background: rgba(12, 13, 18, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  padding: 10px 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.12s ease;
+}
+
+.f1-chartjs-ext-title {
+  font-family: "Formula1", "Titillium Web", sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 7px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.f1-chartjs-ext-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: min(240px, 44vh);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.f1-chartjs-ext-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.f1-chartjs-ext-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+}
+
+.f1-chartjs-ext-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: "Formula1", "Titillium Web", sans-serif;
+  font-size: 10.5px;
+  font-weight: 400;
+  color: #e2e6f0;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.f1-chartjs-ext-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.f1-chartjs-ext-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

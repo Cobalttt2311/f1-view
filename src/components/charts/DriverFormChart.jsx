@@ -19,6 +19,7 @@ import {
 } from "../../utils/teamColors";
 import DriverFilterDropdown from "../common/DriverFilterDropdown";
 import EmptyState from "../common/EmptyState";
+import { externalChartTooltip } from "./externalChartTooltip";
 
 ChartJS.register(
   CategoryScale,
@@ -235,31 +236,9 @@ export default function DriverFormChart({ rawData, standingsData = [] }) {
         display: false, // Using aligned custom HTML telemetry legend grid
       },
       tooltip: {
-        backgroundColor: "rgba(12, 13, 18, 0.96)",
-        borderColor: "rgba(255, 255, 255, 0.16)",
-        borderWidth: 1,
-        cornerRadius: 8,
-        caretSize: 0,
-        padding: 12,
-        titleMarginBottom: 8,
-        bodySpacing: 5,
-        usePointStyle: true,
-        boxWidth: 8,
-        boxHeight: 8,
-        boxPadding: 6,
+        enabled: false,
+        external: externalChartTooltip,
         itemSort: (a, b) => (b.parsed.y ?? 0) - (a.parsed.y ?? 0),
-        titleColor: "#ffffff",
-        bodyColor: "#e2e6f0",
-        titleFont: {
-          family: "'Formula1', 'Titillium Web', sans-serif",
-          size: 11.5,
-          weight: "700",
-        },
-        bodyFont: {
-          family: "'Formula1', 'Titillium Web', sans-serif",
-          size: 10.5,
-          weight: "400",
-        },
         callbacks: {
           title: (items) => `Round ${items?.[0]?.label ?? ""}`,
           label: (ctx) => {
@@ -268,7 +247,7 @@ export default function DriverFormChart({ rawData, standingsData = [] }) {
             const shortName = info?.lastName
               ? info.lastName.toUpperCase()
               : dName;
-            return ` ${shortName}: ${ctx.parsed.y} pts avg`;
+            return `${shortName}: ${ctx.parsed.y} pts avg`;
           },
         },
       },
