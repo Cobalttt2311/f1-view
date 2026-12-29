@@ -16,6 +16,28 @@
 
 ---
 
+## 📸 Preview
+
+### 1. Dashboard
+![Dashboard](pic/1.png)
+
+### 2. Race Calendar
+![Race Calendar](pic/2.png)
+
+### 3. Weekend Hub
+![Weekend Hub](pic/3.png)
+
+### 4. Championship Standings
+![Championship Standings](pic/4.png)
+
+### 5. Race Analytics — Lap Chart
+![Lap Chart](pic/5.png)
+
+### 6. Race Analytics — Qualifying Telemetry Comparison
+![Qualifying Analysis](pic/6.png)
+
+---
+
 ## 🔗 Ecosystem
 
 | Component | Repository / Link | Description |
