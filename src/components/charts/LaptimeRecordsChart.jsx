@@ -248,7 +248,6 @@ export default function LaptimeRecordsChart({
               items={chartData.enrichedDrivers.map((d) => ({
                 key: d.driver_code,
                 name: d.driver_name || d.driver_code,
-                label: d.lastName,
                 code: d.driver_code,
                 team: d.team_name,
                 checked: d.active,

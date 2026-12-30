@@ -265,7 +265,6 @@ export default function DriverFormChart({ rawData, standingsData = [] }) {
               return {
                 key: name,
                 name,
-                label: (info?.lastName || name).toUpperCase(),
                 code: info?.code,
                 team: info?.team,
                 checked: chartData.isDriverActive(name, idx),

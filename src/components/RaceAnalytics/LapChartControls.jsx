@@ -15,7 +15,6 @@ export default function LapChartControls({
       (drivers || []).map((d) => ({
         key: d.name,
         name: d.name,
-        label: d.last_name,
         code: d.code,
         team: d.team,
         checked: selectedDrivers[d.name] !== false,

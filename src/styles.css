@@ -3607,81 +3607,107 @@ table .team-logo-circle {
   cursor: pointer;
 }
 
+.driver-filter-btn-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .driver-filter-menu {
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
-  width: 260px;
-  background: #10121a;
-  border: 1px solid var(--f1-border-strong);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.8);
+  left: 0;
+  width: 285px;
+  background: #11121a;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
   z-index: 450;
   overflow: hidden;
 }
 
-.f1-chart-controls-bar .driver-filter-menu {
-  left: 0;
-  right: auto;
-}
-
 .filter-menu-header {
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--f1-border);
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  color: var(--f1-text-muted);
+  letter-spacing: 0.05em;
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .filter-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
 }
 
 .btn-text-action {
   background: none;
   border: none;
-  color: var(--f1-text-secondary);
-  font-size: 11.5px;
+  color: var(--f1-red);
+  font-size: 11px;
   font-weight: 700;
   cursor: pointer;
+  padding: 0;
 }
 
 .btn-text-action:hover {
-  color: var(--f1-red);
+  text-decoration: underline;
 }
 
 .filter-checkbox-list {
-  max-height: 280px;
+  max-height: 270px;
   overflow-y: auto;
   padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .filter-checkbox-item {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   padding: 6px 8px;
   border-radius: 6px;
   cursor: pointer;
-  font-family: "Formula1", var(--font-primary);
-  font-size: 11.5px;
+  font-family: var(--font-primary);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.12s ease;
+}
+
+.filter-checkbox-item input[type="checkbox"] {
+  accent-color: var(--f1-red);
+  cursor: pointer;
+}
+
+.filter-checkbox-pos {
+  font-family: "Formula1", var(--font-heading);
+  font-size: 10px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.45);
+  min-width: 22px;
 }
 
 .filter-checkbox-item .driver-name-label,
 .filter-checkbox-item .driver-name-strong {
-  font-family: "Formula1", var(--font-primary);
-  font-size: 11px;
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
+  font-family: var(--font-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .filter-checkbox-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.filter-checkbox-item.is-checked {
+  background: rgba(225, 6, 0, 0.12);
 }
 
 /* Aligned Telemetry Chart Controls & Uniform Legend Grid */

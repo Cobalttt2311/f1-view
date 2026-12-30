@@ -1,5 +1,6 @@
 import React from "react";
 import DriverBadge from "../common/DriverBadge";
+import DriverFilterDropdown from "../common/DriverFilterDropdown";
 import EmptyState from "../common/EmptyState";
 import { ChartSkeleton } from "../common/Skeleton";
 import AwsDriverComparisonCard from "./AwsDriverComparisonCard";
@@ -135,93 +136,29 @@ export default function QualifyingAnalysisTab({
         <div className="aws-console-top-row">
           <div className="aws-console-left">
             {driverOptions.length > 0 && (
-              <div className="aws-multi-picker-row">
-                <div className="aws-multi-dropdown-wrap" ref={pickerRef}>
-                  <button
-                    type="button"
-                    className="aws-multi-trigger-btn"
-                    onClick={() => setIsPickerOpen((o) => !o)}
-                  >
-                    <i className="fa-solid fa-users-viewfinder"></i>
-                    <span>Select Drivers ({selectedDrivers.length})</span>
-                    <i
-                      className={`fa-solid fa-chevron-${
-                        isPickerOpen ? "up" : "down"
-                      } aws-multi-chevron`}
-                    ></i>
-                  </button>
-
-                  {isPickerOpen && (
-                    <div className="aws-multi-menu">
-                      <div className="aws-multi-menu-head">
-                        <span>SELECT DRIVERS</span>
-                        <div className="aws-multi-presets">
-                          <button
-                            type="button"
-                            className="aws-preset-link"
-                            onClick={() => applyDriverPreset("top2")}
-                          >
-                            Top 2
-                          </button>
-                          <button
-                            type="button"
-                            className="aws-preset-link"
-                            onClick={() => applyDriverPreset("top3")}
-                          >
-                            Top 3
-                          </button>
-                          <button
-                            type="button"
-                            className="aws-preset-link"
-                            onClick={() => applyDriverPreset("top5")}
-                          >
-                            Top 5
-                          </button>
-                          <button
-                            type="button"
-                            className="aws-preset-link"
-                            onClick={() => applyDriverPreset("all")}
-                          >
-                            All
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="aws-multi-list">
-                        {driverOptions.map((d, dIdx) => {
-                          const checked = selectedDrivers.includes(
-                            d.driver_code
-                          );
-                          return (
-                            <label
-                              key={d.driver_code}
-                              className={`aws-multi-option ${
-                                checked ? "is-checked" : ""
-                              }`}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => toggleDriverCode(d.driver_code)}
-                              />
-                              <span className="aws-multi-opt-pos">
-                                P{dIdx + 1}
-                              </span>
-                              <DriverBadge
-                                name={d.driver_name || d.driver_code}
-                                code={d.driver_code}
-                                team={d.team_name}
-                                season={season}
-                                size={22}
-                              />
-                            </label>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+              <DriverFilterDropdown
+                id="qualifying-driver-filter"
+                title="SELECT DRIVERS"
+                buttonPrefix="Select Drivers"
+                iconClassName="fa-solid fa-users-viewfinder"
+                filterLabel={selectedDrivers.length}
+                season={season}
+                items={driverOptions.map((d, dIdx) => ({
+                  key: d.driver_code,
+                  name: d.driver_name || d.driver_code,
+                  code: d.driver_code,
+                  team: d.team_name,
+                  position: `P${dIdx + 1}`,
+                  checked: selectedDrivers.includes(d.driver_code),
+                }))}
+                presets={[
+                  { label: "Top 2", onClick: () => applyDriverPreset("top2") },
+                  { label: "Top 3", onClick: () => applyDriverPreset("top3") },
+                  { label: "Top 5", onClick: () => applyDriverPreset("top5") },
+                  { label: "All", onClick: () => applyDriverPreset("all") },
+                ]}
+                onToggle={(item) => toggleDriverCode(item.key)}
+              />
             )}
           </div>
 
